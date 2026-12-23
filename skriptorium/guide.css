@@ -41,13 +41,11 @@
   gap: 1rem; margin-bottom: 1rem;
 }
 .skr-guide-hero__tags { display: flex; gap: 12px; flex-wrap: wrap; }
-/* Werkzeuge der Meta-Zeile („Markdown kopieren“, QR-Code) als EINE Gruppe:
-   `justify-content: space-between` würde sie sonst über die Zeile verteilen und
-   den Kopier-Button in die Mitte stellen. */
+/* Werkzeuge der Meta-Zeile (QR-Code, Adresse …) als EINE Gruppe:
+   `justify-content: space-between` würde sie sonst über die Zeile verteilen. */
 .skr-guide-hero__actions {
   display: flex; align-items: center; gap: var(--skr-space-2); flex: none;
 }
-.skr-guide-hero__meta .skr-copy-md { flex: none; }
 /* Grafik neben der Überschrift (`hero_image` im Front Matter). Die Umhüllung entsteht
    NUR mit Grafik – ohne sie bleibt die H1 ein unmittelbares Kind des Heros. */
 .skr-guide-hero__headline {
@@ -98,12 +96,12 @@
 .skr-guide-hero--slim h1 { font-size: var(--h1-base, 34px); }
 
 /* EINE SPALTE, WENN DER RECHTE BEREICH NICHTS ZEIGT. Ein Layout ohne Seitenleiste
-   (`sidebar: false`) setzt `--sidebar-empty` schon im Markup; eine gewoehnliche
+   (`sidebar: false`) setzt `--sidebar-empty` schon im Markup; eine gewöhnliche
    Seite, deren rechter Bereich nur ZUFAELLIG leer bleibt (kein
-   Inhaltsverzeichnis, keine Karte, keine weiterfuehrenden Links), bekommt die
+   Inhaltsverzeichnis, keine Karte, keine weiterführenden Links), bekommt die
    Klasse vom Skript, nachdem es das Inhaltsverzeichnis gebaut hat - vorher ist
-   gar nicht bekannt, ob etwas uebrig bleibt. Sonst reserviert das Raster 300px
-   fuer nichts und die Seite haengt links.
+   gar nicht bekannt, ob etwas übrig bleibt. Sonst reserviert das Raster 300px
+   für nichts und die Seite hängt links.
 
    Warum 1040px: Für Fließtext gilt der typografische Korridor von 45–75 Zeichen je
    Zeile (Ideal ~66, Bringhurst). Bei 18px Fließtext (`--text-size: 1.125rem`)
@@ -120,8 +118,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
-/* Der leere Rahmen faellt ganz weg - `display: none` und nicht bloss unsichtbar,
-   damit er im Raster keine Spur hinterlaesst. */
+/* Der leere Rahmen fällt ganz weg - `display: none` und nicht bloß unsichtbar,
+   damit er im Raster keine Spur hinterlässt. */
 .skr-guide--sidebar-empty .skr-guide-sidebar { display: none; }
 /* Der Hero-Titel ist regulär auf 900px begrenzt – eine Lesebreite, die zur ~836px
    schmalen Inhaltsspalte des zweispaltigen Layouts passt und dort nie auffällt.
@@ -154,39 +152,39 @@
   gap: 4rem;
   align-items: start;
 }
-/* Fluss statt `flex`+`gap`: Ein `gap` behandelt alle Bloecke gleich und kann eine
-   Ueberschrift nicht an ihren Abschnitt binden - gemessen standen 60px zwischen
-   einer Ueberschrift und ihrem eigenen ersten Absatz. Die Masse kommen aus
-   `--skr-rhythm-*` und sind dieselben wie in der gewoehnlichen Spalte.
+/* Fluss statt `flex`+`gap`: Ein `gap` behandelt alle Blöcke gleich und kann eine
+   Überschrift nicht an ihren Abschnitt binden - gemessen standen 60px zwischen
+   einer Überschrift und ihrem eigenen ersten Absatz. Die Maße kommen aus
+   `--skr-rhythm-*` und sind dieselben wie in der gewöhnlichen Spalte.
    `display: block` AUSDRUECKLICH und nicht `unset`: `display` erbt nicht, `unset`
-   waere `initial` und damit `inline`. */
+   wäre `initial` und damit `inline`. */
 .skr-guide-main { min-width: 0; display: block; }
 .skr-guide-main > * + * { margin-top: var(--skr-rhythm-block); }
-/* WAS AUF EINE UEBERSCHRIFT FOLGT, bekommt ihren Abstand und nicht den der Bloecke.
-   Ohne diese Zeile kollabiert das kleine `margin-bottom` der Ueberschrift mit dem
-   `margin-top` der Flussregel, und der groessere Wert gewinnt: Die Ueberschrift stand
-   genauso weit von ihrem Text wie zwei Absaetze voneinander - die gemeinte Bindung
+/* WAS AUF EINE UEBERSCHRIFT FOLGT, bekommt ihren Abstand und nicht den der Blöcke.
+   Ohne diese Zeile kollabiert das kleine `margin-bottom` der Überschrift mit dem
+   `margin-top` der Flussregel, und der größere Wert gewinnt: Die Überschrift stand
+   genauso weit von ihrem Text wie zwei Absätze voneinander - die gemeinte Bindung
    gab es nur im Kommentar. */
 .skr-guide-main > :is(h1, h2, h3, h4, h5, h6) + * {
   margin-top: var(--skr-rhythm-heading);
 }
-/* Listen trugen `margin: 0`, weil frueher der `gap` den Abstand machte. Ohne ihn
-   muessen sie ihn selbst mitbringen - sonst kleben sie am Absatz davor. */
+/* Listen trugen `margin: 0`, weil früher der `gap` den Abstand machte. Ohne ihn
+   müssen sie ihn selbst mitbringen - sonst kleben sie am Absatz davor. */
 .skr-guide-main > ul, .skr-guide-main > ol { margin-bottom: 0; }
 
 /* ---------------------------------------------------------------------------
    DER RHYTHMUS GILT AUCH INNERHALB DER FLUSS-CONTAINER.
 
-   `base.css` raeumt mit `* { margin: 0 }` alles ab; zurueck holt ihn die
-   Eulenregel darueber - aber die zaehlt nur DIREKTE Kinder der Inhaltsspalte.
-   Alles, was in einem Container steckt, bliebe bei `margin: 0`: zwei Absaetze in
-   einem Callout klebten aneinander, eine Liste stiess hart an den Absatz darunter.
+   `base.css` räumt mit `* { margin: 0 }` alles ab; zurück holt ihn die
+   Eulenregel darüber - aber die zählt nur DIREKTE Kinder der Inhaltsspalte.
+   Alles, was in einem Container steckt, bliebe bei `margin: 0`: zwei Absätze in
+   einem Callout klebten aneinander, eine Liste stieß hart an den Absatz darunter.
 
    DIESE AUFZAEHLUNG IST DIE SCHWACHSTELLE, UND ZWAR NACHWEISLICH. Sie muss bei
    JEDEM neuen Fluss-Container von Hand nachgezogen werden. Genau das ist zweimal
    unterblieben:
 
-     * Die REITER (`skr-tabs__panel`) fehlten seit ihrer Einfuehrung.
+     * Die REITER (`skr-tabs__panel`) fehlten seit ihrer Einführung.
        Gemeldet aus `training-concept-container-technologies` (A-005), gemessen
        an einer `<ul>`, der unmittelbar ein Absatz folgte: 0 Pixel - auf jeder
        Seite, deren Inhalt in Reitern steht.
@@ -195,17 +193,17 @@
 
    DESHALB `skr-flow` ALS MARKE. Wer einen Fluss-Container baut - im
    Theme oder in einem Repo -, gibt ihm diese Klasse und ist dabei. Das ersetzt
-   die Aufzaehlung nicht, aber es nimmt ihr die Rolle als einzigem Weg: Eine
+   die Aufzählung nicht, aber es nimmt ihr die Rolle als einzigem Weg: Eine
    Unterlage muss nicht mehr auf ein Theme-Release warten, um ihren eigenen
    Container in den Rhythmus zu bringen.
 
-   WARUM NICHT UMGEKEHRT - "alles ausser ..."? Erwogen und verworfen. Die
-   Ausnahmeliste waere laenger als diese hier (Reiterleiste, Karten-Gitter,
-   Zeilenerklaerung, das Akkordeon SELBST, die Demo-Buehne,
-   und `ul > li + li` bekaeme ploetzlich Blockabstand). Der Vorteil waere die
-   Fehlerrichtung: ein vergessener Eintrag faellt als ZU VIEL Abstand auf statt
-   als gar keiner. Diesen Umbau in einem Zug zu machen, waere allerdings ein
-   Eingriff in jede Seite jedes Repos - das gehoert in einen eigenen Schnitt und
+   WARUM NICHT UMGEKEHRT - "alles außer ..."? Erwogen und verworfen. Die
+   Ausnahmeliste wäre länger als diese hier (Reiterleiste, Karten-Gitter,
+   Zeilenerklärung, das Akkordeon SELBST, die Demo-Bühne,
+   und `ul > li + li` bekäme plötzlich Blockabstand). Der Vorteil wäre die
+   Fehlerrichtung: ein vergessener Eintrag fällt als ZU VIEL Abstand auf statt
+   als gar keiner. Diesen Umbau in einem Zug zu machen, wäre allerdings ein
+   Eingriff in jede Seite jedes Repos - das gehört in einen eigenen Schnitt und
    nicht in die Behebung eines gemeldeten Befunds.
    --------------------------------------------------------------------------- */
 .skr-guide-main :where(blockquote, li, td, th, figure,
@@ -226,10 +224,10 @@
 
 /* Breite Tabellen: NICHT die Spalte verengen, sondern der Tabelle das Schrumpfen
    erlauben. Die Grid-Spalte ist schon korrekt (`minmax(0, 1fr)` + `min-width: 0`) –
-   ueberlaufen kann trotzdem eine Tabelle mit `width: 100%`, weil sie nicht unter ihre
+   überlaufen kann trotzdem eine Tabelle mit `width: 100%`, weil sie nicht unter ihre
    MIN-CONTENT-Breite geht: Ein langer Bezeichner in einer Zelle
    (`indexing.search_scope.includes`) setzt eine Untergrenze, und die Tabelle legt sich
-   sichtbar ueber die Sidebar.
+   sichtbar über die Sidebar.
    Der Hebel ist `overflow-wrap: anywhere` – und zwar genau dort: Nur dieser Wert
    senkt laut Spezifikation die min-content-Breite, `break-word` tut es NICHT. Deshalb
    bekommt Code den harten Wert (dort stehen die langen Bezeichner) und Prosa den
@@ -247,8 +245,8 @@
 /* Ein Verweis in der ersten Spalte ist ebenso meist ein Name oder eine Nummer (ein ADR,
    ein Kapitel): Er bricht zwischen Wörtern um, nie in einem Wort. */
 .skr-guide-main table td:first-child a { overflow-wrap: normal; }
-/* Dasselbe ausserhalb von Tabellen: Ein langer Bezeichner in Fließtext - ein
-   Pfad, ein Schemaschluessel - schiebt bei 320 Pixeln sonst die ganze Seite nach
+/* Dasselbe außerhalb von Tabellen: Ein langer Bezeichner in Fließtext - ein
+   Pfad, ein Schemaschlüssel - schiebt bei 320 Pixeln sonst die ganze Seite nach
    rechts (WCAG 1.4.10). `anywhere` bricht ihn nur, wenn er allein nicht passt. */
 .skr-guide-main :not(pre) > code { overflow-wrap: anywhere; }
 /* VERWEISE IM FLIESSTEXT SIND UNTERSTRICHEN. Nicht Geschmack, sondern Kriterium
@@ -267,11 +265,9 @@
   text-decoration-thickness: from-font;
 }
 /* Ein Verweis, der ein Bild oder einen ganzen Baustein umschließt, bekommt
-   keinen Strich – da wäre nichts zu unterstreichen ausser Luft. */
+   keinen Strich – da wäre nichts zu unterstreichen außer Luft. */
 .skr-guide-main a:has(> img),
 .skr-guide-main a:has(> svg) { text-decoration: none; }
-
-/* „Markdown kopieren“-Leiste, dezent oben rechts */
 
 /* Einleitung / User Story: erster Absatz (Titel steht im Hero). */
 .skr-guide-lead,
@@ -287,7 +283,7 @@
 
 /* Sektions-Überschriften ohne Emoji */
 .skr-guide-main h2 {
-  /* Oben der Abschnittsabstand, unten fast nichts - so bindet die Ueberschrift
+  /* Oben der Abschnittsabstand, unten fast nichts - so bindet die Überschrift
      an ihren Text statt frei zwischen zwei Abschnitten zu schweben. */
   margin: var(--skr-rhythm-section) 0 var(--skr-rhythm-heading);
   font-size: var(--h2-base, 23px);
@@ -304,22 +300,22 @@
   color: var(--skr-color-headline);
   line-height: 1.25;
 }
-/* KEIN `margin: 0` HIER. Es waere redundant - `base.css` raeumt mit
+/* KEIN `margin: 0` HIER. Es wäre redundant - `base.css` räumt mit
    `* { margin: 0 }` ohnehin alles ab -, aber es steht NACH der Eulenregel und
-   hat hoehere Spezifitaet (0-1-1 gegen 0-1-0). Die Liste verlor damit ihren
-   Blockabstand, und zwar ueberall: auf der Seite wie im Container. Gemessen an
+   hat höhere Spezifität (0-1-1 gegen 0-1-0). Die Liste verlor damit ihren
+   Blockabstand, und zwar überall: auf der Seite wie im Container. Gemessen an
    der Bausteine-Seite: `margin-top: 0px` an jeder `<ul>`. */
 .skr-guide-main ul, .skr-guide-main ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
 .skr-guide-main li > ul, .skr-guide-main li > ol { margin-top: 8px; }
 
 /* Definition of Done: GFM-Task-Liste als Karte
-   ZWEI FORMEN JE PUNKT, und beide muessen getroffen werden: Enthaelt ein Punkt nur
-   eine Zeile, steht die Checkbox direkt im `<li>`. Enthaelt er einen zweiten Block –
+   ZWEI FORMEN JE PUNKT, und beide müssen getroffen werden: Enthält ein Punkt nur
+   eine Zeile, steht die Checkbox direkt im `<li>`. Enthält er einen zweiten Block –
    einen Codeblock, einen weiteren Absatz –, wickelt Kramdown den Inhalt in `<p>`, und
    die Checkbox sitzt in `li > p`. Ohne die zweite Form verlor genau dieser Punkt die
    absolute Positionierung: Die Checkbox lief im Text mit, das `padding-left` blieb, und
-   der Punkt stand um 30px eingerueckt neben seinen Geschwistern. Aufgefallen an einer
-   Voraussetzungs-Liste, in der ein Punkt einen Codeblock traegt. */
+   der Punkt stand um 30px eingerückt neben seinen Geschwistern. Aufgefallen an einer
+   Voraussetzungs-Liste, in der ein Punkt einen Codeblock trägt. */
 .skr-guide-main ul:has(> li > input[type="checkbox"]),
 .skr-guide-main ul:has(> li > p > input[type="checkbox"]) {
   list-style: none;
@@ -342,8 +338,8 @@
   width: 18px; height: 18px;
   accent-color: var(--skr-color-accent); cursor: pointer;
 }
-/* Der Wickel-Absatz traegt sonst die Standard-Abstaende des Themes und reißt den
-   Punkt auf. Zwischen ZWEI Absaetzen desselben Punktes bleibt Luft. */
+/* Der Wickel-Absatz trägt sonst die Standard-Abstände des Themes und reißt den
+   Punkt auf. Zwischen ZWEI Absätzen desselben Punktes bleibt Luft. */
 .skr-guide-main ul:has(> li > p > input[type="checkbox"]) > li > p { margin: 0; }
 .skr-guide-main ul:has(> li > p > input[type="checkbox"]) > li > p + p { margin-top: 8px; }
 
@@ -365,9 +361,9 @@
   font-family: var(--skr-font-mono, monospace);
   font-size: 0.9em;
 }
-/* Ebenfalls OHNE `margin: 0` - dieselbe Begruendung wie bei den Listen. Ein
+/* Ebenfalls OHNE `margin: 0` - dieselbe Begründung wie bei den Listen. Ein
    Zitat nach einem Absatz stand sonst hart daran, und ein Zitat VOR einer
-   Tabelle liess die Tabelle hart anstossen (gemeldet aus
+   Tabelle ließ die Tabelle hart anstoßen (gemeldet aus
    `training-concept-container-technologies`, A-005). */
 .skr-guide-main blockquote {
   padding: 12px 18px;
@@ -384,12 +380,12 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  /* Eigener Scrollbereich, wenn die Karten hoeher sind als der sichtbare Rest der
-     Seite. Vorher blieb ein langes Inhaltsverzeichnis am unteren Rand haengen: Wer die
+  /* Eigener Scrollbereich, wenn die Karten höher sind als der sichtbare Rest der
+     Seite. Vorher blieb ein langes Inhaltsverzeichnis am unteren Rand hängen: Wer die
      Karten darunter sehen wollte, musste die GANZE Seite scrollen, bis die Sidebar
-     mitwanderte – und auf einer langen Uebung reichte das nicht.
-     `overscroll-behavior: contain` haelt das Scrollen in der Sidebar, statt am Ende in
-     die Seite durchzuschlagen. Das Padding rechts laesst dem Scrollbalken Platz, damit
+     mitwanderte – und auf einer langen Übung reichte das nicht.
+     `overscroll-behavior: contain` hält das Scrollen in der Sidebar, statt am Ende in
+     die Seite durchzuschlagen. Das Padding rechts lässt dem Scrollbalken Platz, damit
      er nicht auf dem Karteninhalt liegt. */
   max-height: calc(100vh - var(--topnav-height, 72px) - 3.5rem);
   overflow-y: auto;
@@ -407,7 +403,7 @@
 .skr-guide-side--bordered { border: 1px solid var(--skr-border-soft); }
 .skr-guide-side.skr-fold[open] > .skr-fold__body {
   /* Die Karte ist selbst ein Flex-Container mit `gap` – der Abstand des Bausteins
-     kaeme oben drauf und riss sie die Karte auf. */
+     käme oben drauf und riss sie die Karte auf. */
   margin-top: 0;
 }
 .skr-guide-side__label {
@@ -416,14 +412,14 @@
 }
 .skr-toc { display: flex; flex-direction: column; gap: 10px; }
 /* SCHRIFTGROESSEN IN `rem`, NICHT IN PIXELN. Gemessen an dieser Seitenspalte:
-   Mit einer Browser-Standardschrift von 24px wuchs der Fliesstext von 21,6 auf
+   Mit einer Browser-Standardschrift von 24px wuchs der Fließtext von 21,6 auf
    32,4px, das Inhaltsverzeichnis daneben blieb bei 16 - die Seite wuchs zur
-   Haelfte mit. Wer die Schriftgroesse hochstellt, tut das aus einem Grund.
+   Hälfte mit. Wer die Schriftgröße hochstellt, tut das aus einem Grund.
    (Zoom skalierte auch Pixel; es geht um den anderen Weg.)
    Umgerechnet mit 16px Wurzel: 14px = 0.875rem, 15px = 0.9375rem, 17px =
-   1.0625rem - dieselben Groessen wie vorher, nur nicht mehr eingefroren.
+   1.0625rem - dieselben Größen wie vorher, nur nicht mehr eingefroren.
    FUER RADIEN, SCHATTEN UND HAARLINIEN BLEIBT PIXEL RICHTIG: Ein Rahmen, der
-   mit der Schrift waechst, wird unscharf und gewinnt nichts. */
+   mit der Schrift wächst, wird unscharf und gewinnt nichts. */
 .skr-toc a { color: var(--skr-color-ink); text-decoration: none; font-size: 1rem; }
 .skr-toc a:hover { color: var(--skr-color-accent-text); }
 .skr-toc a[aria-current="true"] { color: var(--skr-color-accent-text); font-weight: 500; }
@@ -437,25 +433,25 @@
 /* --- Responsive ----------------------------------------------------------- */
 @media (max-width: 960px) {
   .skr-guide-layout { grid-template-columns: 1fr; gap: 2.5rem; }
-  /* SCHMAL GELTEN ANDERE REGELN ALS AM SCHREIBTISCH - und zwar unabhaengig von der
+  /* SCHMAL GELTEN ANDERE REGELN ALS AM SCHREIBTISCH - und zwar unabhängig von der
      `_config.yml`. Die Schalter dort beschreiben eine Seitenspalte; auf einem
      Telefon gibt es keine Spalte, sondern eine Reihenfolge.
 
-     `display: contents` loest den Rahmen auf: Die drei Karten werden selbst zu
-     Rastereintraegen und lassen sich einzeln einsortieren. Als Block liesse sich
-     nur der ganze Block verschieben - und dann stuenden die weiterfuehrenden
-     Links zwangslaeufig vor dem Text. */
+     `display: contents` löst den Rahmen auf: Die drei Karten werden selbst zu
+     Rastereinträgen und lassen sich einzeln einsortieren. Als Block ließe sich
+     nur der ganze Block verschieben - und dann stünden die weiterführenden
+     Links zwangsläufig vor dem Text. */
   .skr-guide-sidebar {
     display: contents;
     position: static; max-height: none; overflow: visible; padding-right: 0;
   }
   /* Das Inhaltsverzeichnis steht VOR dem Text - es ist der Wegweiser durch ihn.
      Zugeklappt startet es immer; das erledigt das Skript, weil ein `<details>`
-     sich per CSS nicht schließen laesst. */
+     sich per CSS nicht schließen lässt. */
   .skr-guide-side--toc { order: -1; }
-  /* Alles Uebrige - die weiterfuehrenden Links und die Karten der Extensions -
-     steht DAHINTER: Es ist der naechste Schritt, nicht die Einleitung. Ueber den
-     Ausschluss und nicht ueber `--bordered`, damit jede weitere Karte von selbst
+  /* Alles Übrige - die weiterführenden Links und die Karten der Extensions -
+     steht DAHINTER: Es ist der nächste Schritt, nicht die Einleitung. Über den
+     Ausschluss und nicht über `--bordered`, damit jede weitere Karte von selbst
      richtig einsortiert wird. */
   .skr-guide-sidebar > *:not(.skr-guide-side--toc) { order: 1; }
 }

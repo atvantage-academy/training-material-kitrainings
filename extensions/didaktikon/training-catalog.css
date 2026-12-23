@@ -1,0 +1,118 @@
+/* Skriptorium: in der Schicht skr.extensions – extensions/didaktikon/training-catalog.css. */
+@layer skr.tokens, skr.base, skr.components, skr.theme, skr.extensions;
+@layer skr.extensions {
+.skr-didaktikon-training-catalog,
+.skr-didaktikon-training-catalog__cards { margin: var(--skr-space-4) 0 var(--skr-space-6); }
+
+.skr-didaktikon-training-catalog__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--skr-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skr-didaktikon-training-catalog__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--skr-space-2);
+  margin: 0;
+  padding: var(--skr-space-4);
+  border: 1px solid var(--skr-color-border);
+  border-left: 4px solid var(--skr-color-accent);
+  border-radius: var(--skr-radius);
+  background: var(--skr-color-bg);
+  box-shadow: var(--skr-shadow-1);
+  transition: box-shadow var(--skr-transition), transform var(--skr-transition), border-color var(--skr-transition);
+}
+.skr-didaktikon-training-catalog__card:hover,
+.skr-didaktikon-training-catalog__card:focus-within {
+  border-color: var(--skr-color-accent);
+  box-shadow: var(--skr-shadow-2);
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-training-catalog__card,
+  .skr-didaktikon-training-catalog__card:hover,
+  .skr-didaktikon-training-catalog__card:focus-within { transition: none; transform: none; }
+}
+
+.skr-didaktikon-training-catalog__card > p { margin: 0; }
+
+.skr-didaktikon-training-catalog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--skr-space-2);
+}
+
+.skr-didaktikon-training-catalog__title {
+  color: var(--skr-color-headline, var(--skr-color-ink));
+  font-size: var(--skr-fs-lg);
+  font-weight: var(--skr-fw-bold);
+  line-height: 1.3;
+}
+.skr-didaktikon-training-catalog__title a { color: inherit; text-decoration: none; }
+.skr-didaktikon-training-catalog__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.skr-didaktikon-training-catalog__title a:focus-visible { outline: none; }
+.skr-didaktikon-training-catalog__card:has(a:focus-visible) { outline: 2px solid var(--skr-color-accent); outline-offset: 2px; }
+
+/* Die Dauer wie die Marke unter dem Titel der Kursbeschreibung (training-info.css), nur kleiner. */
+.skr-didaktikon-training-catalog__duration {
+  flex: none;
+  padding: .1rem .7rem;
+  border: 1px solid var(--skr-color-accent);
+  border-radius: 999px;
+  color: var(--skr-color-accent-text);
+  font-size: var(--skr-fs-sm);
+  font-weight: var(--skr-fw-bold);
+  white-space: nowrap;
+}
+
+.skr-didaktikon-training-catalog__teaser { color: var(--skr-color-ink-muted); line-height: 1.5; }
+
+.skr-didaktikon-training-catalog__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--skr-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skr-didaktikon-training-catalog__topics > li {
+  margin: 0;
+  padding: .05rem .55rem;
+  border-radius: var(--skr-radius-sm);
+  background: var(--skr-color-bg-subtle);
+  color: var(--skr-color-ink-muted);
+  font-size: var(--skr-fs-sm);
+}
+
+.skr-didaktikon-training-catalog__card > .skr-didaktikon-training-catalog__open {
+  margin-top: auto;
+  padding-top: var(--skr-space-2);
+  color: var(--skr-color-accent-text);
+  font-size: var(--skr-fs-sm);
+  font-weight: var(--skr-fw-bold);
+}
+
+/* Ohne Schulung oder ohne Treffer: ein ruhiger Kasten statt einer leeren Fläche. */
+.skr-didaktikon-training-catalog__empty {
+  padding: var(--skr-space-4);
+  border: 1px dashed var(--skr-color-border);
+  border-radius: var(--skr-radius);
+  background: var(--skr-color-bg-subtle);
+  color: var(--skr-color-ink-muted);
+}
+.skr-didaktikon-training-catalog__empty > p { margin: 0; }
+.skr-didaktikon-training-catalog__empty > p + p { margin-top: var(--skr-space-2); }
+.skr-didaktikon-training-catalog__hint { font-size: var(--skr-fs-sm); }
+
+@media print {
+  .skr-didaktikon-training-catalog__card { box-shadow: none; break-inside: avoid; }
+  .skr-didaktikon-training-catalog__open { display: none; }
+}
+}

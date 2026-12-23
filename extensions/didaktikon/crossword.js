@@ -1,8 +1,10 @@
 /* =============================================================================
    Kreuzworträtsel – Komponente `skr-didaktikon-crossword` (#371)
    -----------------------------------------------------------------------------
-   Gehoert zu `crossword.css`. Das Skriptorium laedt beides auf jeder Seite, deren
-   Inhalt das Merkmal `skr-didaktikon-crossword` enthaelt (extension.yml), nach `payload.js`.
+   Gehört zu `crossword.css`. Das Skriptorium lädt beides auf jeder Seite, deren
+   Inhalt das Merkmal `skr-didaktikon-crossword` enthält (extension.yml), nach `payload.js`,
+   `dom.js`, den Teilen der Auswahl aus dem Pool (`pool-selection.js`, `pool-choice.js`) und
+   den Teilen des Rätsels.
 
    DER AUTOR SCHREIBT YAML (schemas/crossword.schema.json):
 
@@ -21,518 +23,201 @@
    `skr.ext.didaktikon.payload` (payload.js). In der Vorschau trägt er die Daten selbst
    (`skr.componentData`).
 
-   DAS GITTER ENTSTEHT HIER, DETERMINISTISCH: Begriffe nach Länge (bei gleicher Länge in
-   der Reihenfolge des Autors), jeder an der ersten passenden Kreuzung – kein Zufall.
-   Alle sehen dasselbe Rätsel, und gedruckt ist es dasselbe. Nummern stehen in
-   Lesereihenfolge, wie in jedem gedruckten Rätsel. Das Verfahren stammt aus den
-   Vorlagen in k8s-materials und cloud-native-entwicklung/docs.
+   AUS DEM POOL (#622): Nennt der Autor statt der Begriffe Themen, Kategorien und eine Zahl,
+   tragen Nutzlast und `skr.componentData()` den Pool der Schulung (`count`, `selected`,
+   `groups`, `terms` je mit ihrem `subject`, kein Lösungswort; payload.js). Dann zieht
+   crossword-pool.js `count` Begriffe aus der Auswahl und baut daraus das Rätsel, bei jedem
+   Neubeginn neu; darüber steht die Auswahl der Themen zum Anhaken.
 
-   DER FORTSCHRITT BLEIBT IM BROWSER (localStorage, #394), nicht in der Adresse.
+   DIE TEILE, in der Reihenfolge der extension.yml:
+     - crossword-grid.js    das Gitter ohne DOM: legen, Felder, Lösungswort – gemeinsam mit
+                            dem Layout `crossword-puzzle`
+     - crossword-state.js   der Zustand ohne DOM: Buchstaben, Feld und Richtung, Stand im Browser
+     - crossword-view.js    die Darstellung: Gitter, Hinweise, Lösungswort, Leiste
+     - crossword-editor.js  der Editor der Begriffe (#590)
+     - crossword-pool.js    aus dem Pool (#622)
+     - crossword.js         die Steuerung: verbindet die Teile, nimmt Eingaben an, führt den Fokus
+
+   DER FORTSCHRITT BLEIBT IM BROWSER (#394), nicht in der Adresse – über `skr.storage` des
+   Skriptoriums, unter dem Bereich der Unterlage (crossword-state.js).
    ============================================================================= */
 (function () {
   "use strict";
 
   /* DIE TEXTE KOMMEN AUS DER ERWEITERUNG (texts/«sprache».yml) – über `ctx.text` in der
-     Sprache der Seite, mit Zahlen in ihrem Zahlformat; ein Theme darf sie ändern. Die
-     Anmeldung bringt nur den Kontext, Teile meldet dieses Skript nicht an. */
+     Sprache der Seite, mit Zahlen in ihrem Zahlformat; ein Theme darf sie ändern. */
   var ctx = null;
-  window.skr.ext.register("didaktikon", function (c) { ctx = c; return {}; });
+  var didaktikon = window.skr.ext.didaktikon;
+  var grid = didaktikon.crosswordGrid;
+  var view = didaktikon.crosswordView;
+  var editor = didaktikon.crosswordEditor;
+  /* Eine Rückfrage (dom.js) – für „Auflösen“ und „Neu beginnen“. */
+  var fragen = didaktikon.dom.confirm;
+  /* AM NAMENSRAUM: `skr.ext.didaktikon.crossword.render(wurzel, daten, optionen)` baut ein Rätsel
+     in ein Element – dieselbe Logik für den Baustein und das Layout `crossword-puzzle`
+     (crossword-puzzle.js). `optionen.key` ist der Schlüssel des Fortschritts in `skr.storage`,
+     `optionen.plain` liest die Hinweise als Text statt als HTML – für Hinweise, die jemand im
+     Browser eingegeben oder aus einer Datei geladen hat. Ergebnis: `{ words, solution }` – die
+     Zahl der Wörter im Gitter und ob das Lösungswort Platz fand (ohne Lösungswort `true`).
+     `optionen.restart` ersetzt das Leeren bei „Neu beginnen“: Nach der Rückfrage ist der Stand
+     gelöscht, und die Funktion baut ein neues Rätsel (aus dem Pool).
+     `skr.ext.didaktikon.crossword.editor(teile)` ist der Editor der Begriffe – derselbe im
+     Layout `crossword-puzzle` und im Editor der Vorschau (editors/crossword/), siehe
+     crossword-editor.js; `usable(zeilen)` seine Prüfung: `{ terms, problems }`. */
+  window.skr.ext.register("didaktikon", function (c) {
+    ctx = c;
+    return { crossword: Object.freeze({ render: render, editor: editor.editor, usable: editor.usable }) };
+  });
   function T(schluessel, werte) { return ctx.text(schluessel, werte); }
 
-  /* Ein Begriff im Gitter: Großbuchstaben, ohne Leer- und Satzzeichen. `ß` wird zu `SS`. */
-  function begriff(text) {
-    return String(text).toLocaleUpperCase("de-DE").replace(/[^\p{L}\p{N}]/gu, "");
-  }
-
-  function pruefsumme(text) {
-    var h = 5381;
-    for (var i = 0; i < text.length; i++) { h = ((h << 5) + h + text.charCodeAt(i)) | 0; }
-    return (h >>> 0).toString(36);
-  }
-
-  function element(tag, klasse, haken) {
-    var e = document.createElement(tag);
-    if (klasse) { e.className = klasse; }
-    if (haken) { e.setAttribute("data-skr-didaktikon-crossword-" + haken, ""); }
-    return e;
-  }
-
-  /* --- Die Daten lesen: Begriff (`term`), Hinweis (`clue`, Inline-HTML) -------- */
-  function lesen(begriffe) {
-    return (Array.isArray(begriffe) ? begriffe : []).map(function (b) {
-      var t = document.createElement("template");
-      t.innerHTML = typeof b.clue === "string" ? b.clue : "";
-      return { wort: begriff(b.term || ""), hinweis: Array.prototype.slice.call(t.content.childNodes) };
-    }).filter(function (e) { return e.wort.length >= 2; });
-  }
-
-  /* --- Das Gitter legen (deterministisch) --------------------------------- */
-  function legen(eintraege) {
-    var groesse = Math.min(160, Math.max(30, eintraege.reduce(function (s, e) { return s + e.wort.length; }, 0) * 2));
-    var gitter = [];
-    for (var z = 0; z < groesse; z++) { gitter.push(new Array(groesse).fill(null)); }
-    var woerter = [];
-
-    function passt(text, r, c, richtung) {
-      if (r < 1 || c < 1) { return false; }
-      if (richtung === "V" ? r + text.length >= groesse - 1 : c + text.length >= groesse - 1) { return false; }
-      for (var i = 0; i < text.length; i++) {
-        var rr = richtung === "V" ? r + i : r, cc = richtung === "H" ? c + i : c;
-        var feld = gitter[rr][cc];
-        if (feld) {
-          if (feld.zeichen !== text[i]) { return false; }
-          if (feld.richtungen.indexOf(richtung) >= 0) { return false; }
-        } else {
-          var seiten = richtung === "V" ? [[rr, cc - 1], [rr, cc + 1]] : [[rr - 1, cc], [rr + 1, cc]];
-          for (var s = 0; s < seiten.length; s++) { if (gitter[seiten[s][0]][seiten[s][1]]) { return false; } }
-          if (i === 0) {
-            var vor = richtung === "V" ? gitter[rr - 1][cc] : gitter[rr][cc - 1];
-            if (vor) { return false; }
-          }
-          if (i === text.length - 1) {
-            var nach = richtung === "V" ? gitter[rr + 1][cc] : gitter[rr][cc + 1];
-            if (nach) { return false; }
-          }
-        }
-      }
-      return true;
-    }
-
-    function setzen(eintrag, r, c, richtung) {
-      for (var i = 0; i < eintrag.wort.length; i++) {
-        var rr = richtung === "V" ? r + i : r, cc = richtung === "H" ? c + i : c;
-        if (!gitter[rr][cc]) { gitter[rr][cc] = { zeichen: eintrag.wort[i], richtungen: [] }; }
-        gitter[rr][cc].richtungen.push(richtung);
-      }
-      woerter.push({ eintrag: eintrag, r: r, c: c, richtung: richtung });
-    }
-
-    var sortiert = eintraege.map(function (e, i) { return { e: e, i: i }; })
-      .sort(function (a, b) { return (b.e.wort.length - a.e.wort.length) || (a.i - b.i); })
-      .map(function (x) { return x.e; });
-    if (!sortiert.length) { return { gitter: [], woerter: [] }; }
-
-    setzen(sortiert[0], Math.floor(groesse / 3), Math.floor(groesse / 3), "H");
-    var gelegt = [sortiert[0]];
-    for (var runde = 0; runde < 10 && gelegt.length < sortiert.length; runde++) {
-      sortiert.forEach(function (eintrag) {
-        if (gelegt.indexOf(eintrag) >= 0) { return; }
-        var text = eintrag.wort, ort = null;
-        for (var w = 0; w < woerter.length && !ort; w++) {
-          var da = woerter[w], quer = da.richtung === "H" ? "V" : "H";
-          for (var j = 0; j < da.eintrag.wort.length && !ort; j++) {
-            for (var k = 0; k < text.length && !ort; k++) {
-              if (da.eintrag.wort[j] !== text[k]) { continue; }
-              var r = quer === "V" ? da.r - k : da.r + j, c = quer === "V" ? da.c + j : da.c - k;
-              if (passt(text, r, c, quer)) { ort = { r: r, c: c, richtung: quer }; }
-            }
-          }
-        }
-        if (ort) { setzen(eintrag, ort.r, ort.c, ort.richtung); gelegt.push(eintrag); }
-      });
-    }
-    /* Was nirgends kreuzt, steht für sich – waagrecht, mit Abstand. */
-    sortiert.forEach(function (eintrag) {
-      if (gelegt.indexOf(eintrag) >= 0) { return; }
-      for (var r = 2; r < groesse - 2; r += 2) {
-        for (var c = 2; c < groesse - 2; c += 2) {
-          if (passt(eintrag.wort, r, c, "H")) { setzen(eintrag, r, c, "H"); gelegt.push(eintrag); return; }
-        }
-      }
-    });
-
-    /* Auf das Nötige zuschneiden. */
-    var minR = groesse, maxR = 0, minC = groesse, maxC = 0;
-    for (var rr = 0; rr < groesse; rr++) {
-      for (var cc = 0; cc < groesse; cc++) {
-        if (gitter[rr][cc]) { minR = Math.min(minR, rr); maxR = Math.max(maxR, rr); minC = Math.min(minC, cc); maxC = Math.max(maxC, cc); }
-      }
-    }
-    var zugeschnitten = [];
-    for (var zr = minR; zr <= maxR; zr++) { zugeschnitten.push(gitter[zr].slice(minC, maxC + 1)); }
-    woerter.forEach(function (w) { w.r -= minR; w.c -= minC; });
-
-    /* NUMMERN IN LESEREIHENFOLGE: je Anfangsfeld eine Nummer, ein Feld, an dem ein
-       waagrechtes und ein senkrechtes Wort beginnen, trägt beide unter einer. */
-    var anfaenge = {};
-    woerter.forEach(function (w) { anfaenge[w.r + ":" + w.c] = { r: w.r, c: w.c }; });
-    Object.keys(anfaenge).map(function (k) { return anfaenge[k]; })
-      .sort(function (a, b) { return (a.r - b.r) || (a.c - b.c); })
-      .forEach(function (a, i) { a.nummer = i + 1; });
-    woerter.forEach(function (w) { w.nummer = anfaenge[w.r + ":" + w.c].nummer; });
-    return { gitter: zugeschnitten, woerter: woerter };
-  }
-
-  /* Das Lösungswort legen: je Buchstabe ein Feld mit diesem Buchstaben, verteilt über
-     möglichst viele Wörter – hingen alle in einem, verriete dessen Lösung schon das
-     Lösungswort. Gesucht wird die Belegung, deren meistbelegtes Wort am wenigsten Felder
-     trägt, danach die gleichmäßigste; ein Kreuzungsfeld zählt für beide Wörter. Die Suche
-     ist deterministisch (Lesereihenfolge bei Gleichstand) und begrenzt; reicht die Grenze
-     nicht, gilt die beste bis dahin gefundene Belegung. Fehlt ein Buchstabe im Gitter,
-     gibt es kein Lösungswort (leere Liste). */
-  function loesungLegen(loesung, felder, anzahlWoerter) {
-    if (!loesung) { return []; }
-    var kandidaten = [];
-    for (var i = 0; i < loesung.length; i++) {
-      kandidaten.push(felder.filter(function (f) { return f.zeichen === loesung[i]; }));
-      if (!kandidaten[i].length) { return []; }
-    }
-    /* Der Buchstabe mit den wenigsten Feldern zuerst. */
-    var folge = kandidaten.map(function (k, j) { return j; })
-      .sort(function (a, b) { return kandidaten[a].length - kandidaten[b].length || a - b; });
-    var belegt = [], zahl = [], best = null, schritte = 0;
-    for (var w = 0; w < anzahlWoerter; w++) { zahl.push(0); }
-
-    function wert() {
-      var max = 0, quadrate = 0;
-      zahl.forEach(function (z) { if (z > max) { max = z; } quadrate += z * z; });
-      return [max, quadrate];
-    }
-    function schlechter(a, b) { return a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]); }
-
-    function suchen(k) {
-      if (++schritte > 5000) { return; }
-      var jetzt = wert();
-      if (best && schlechter(jetzt, best.wert)) { return; }
-      if (k === folge.length) { best = { wert: jetzt, felder: belegt.slice() }; return; }
-      var stelle = folge[k];
-      var frei = kandidaten[stelle].filter(function (f) { return belegt.indexOf(f) < 0; });
-      frei.sort(function (a, b) {
-        var ka = 0, kb = 0;
-        a.woerter.forEach(function (fw) { ka += zahl[fw.wort]; });
-        b.woerter.forEach(function (fw) { kb += zahl[fw.wort]; });
-        return ka - kb || a.woerter.length - b.woerter.length;
-      });
-      for (var j = 0; j < frei.length; j++) {
-        var f = frei[j];
-        belegt[stelle] = f;
-        f.woerter.forEach(function (fw) { zahl[fw.wort]++; });
-        suchen(k + 1);
-        f.woerter.forEach(function (fw) { zahl[fw.wort]--; });
-        belegt[stelle] = undefined;
-      }
-    }
-    suchen(0);
-    return best ? best.felder : [];
-  }
-
-  var zaehler = 0;
-
-  document.querySelectorAll(".skr-didaktikon-crossword").forEach(function (wurzel, index) {
-    var ext = window.skr && window.skr.ext && window.skr.ext.didaktikon;
-    /* Nach dem Bau die Nutzlast, in der Vorschau die Daten am Element (`skr.componentData`). */
-    var nutzlast = ext && ext.payload ? ext.payload(wurzel) : null;
-    var daten = nutzlast && Array.isArray(nutzlast.terms) ? nutzlast
-      : (window.skr && window.skr.componentData ? window.skr.componentData(wurzel) : null);
-    if (!daten) { return; }
-    var loesungRoh = daten.solution || "";
-    var eintraege = lesen(daten.terms);
-    if (!eintraege.length) { return; }
-    var lage = legen(eintraege);
-    zaehler++;
-
-    /* --- Felder in Lesereihenfolge, je mit ihren Wörtern -------------------- */
-    var felder = [], feldAn = {};
-    lage.gitter.forEach(function (zeile, r) {
-      zeile.forEach(function (f, c) {
-        if (!f) { return; }
-        var feld = { r: r, c: c, zeichen: f.zeichen, woerter: [], eingabe: null, zelle: null };
-        feldAn[r + ":" + c] = feld;
-        felder.push(feld);
-      });
-    });
-    lage.woerter.forEach(function (w, wi) {
-      w.felder = [];
-      for (var i = 0; i < w.eintrag.wort.length; i++) {
-        var f = feldAn[(w.richtung === "V" ? w.r + i : w.r) + ":" + (w.richtung === "H" ? w.c + i : w.c)];
-        w.felder.push(f);
-        f.woerter.push({ wort: wi, stelle: i + 1 });
-      }
-    });
-
-    var loesung = begriff(loesungRoh);
-    var loesungsFelder = loesungLegen(loesung, felder, lage.woerter.length);
+  /* --- Ein Rätsel aufbauen: Gitter, Lösungswort, Zustand und Darstellung --------------------- */
+  function render(wurzel, daten, optionen) {
+    optionen = optionen || {};
+    var loesungRoh = (daten && daten.solution) || "";
+    var eintraege = view.entries(daten && daten.terms, optionen.plain === true);
+    if (!eintraege.length) { return { words: 0, solution: !loesungRoh }; }
+    var lage = grid.lay(eintraege);
+    var felder = grid.fields(lage);
+    var loesung = grid.term(loesungRoh);
+    var loesungsFelder = grid.solution(loesung, felder, lage.woerter.length);
     if (loesung && !loesungsFelder.length && window.console) {
       console.warn("Kreuzworträtsel: Das Lösungswort lässt sich nicht im Gitter legen.");
     }
-
-    /* --- Die Bedienung bauen ---------------------------------------------- */
-    var bedienung = element("div", "skr-didaktikon-crossword__ui");
-    var brett = element("div", "skr-didaktikon-crossword__board");
-    var rollbar = element("div", "skr-didaktikon-crossword__scroll");
-    var gitterEl = element("div", "skr-didaktikon-crossword__grid");
-    var breite = lage.gitter[0] ? lage.gitter[0].length : 0;
-
-    lage.gitter.forEach(function (zeile, r) {
-      var zeileEl = element("div", "skr-didaktikon-crossword__row");
-      zeile.forEach(function (f, c) {
-        var zelle = element("div", "skr-didaktikon-crossword__cell");
-        var feld = feldAn[r + ":" + c];
-        if (!feld) { zelle.classList.add("skr-didaktikon-crossword__cell--block"); zeileEl.appendChild(zelle); return; }
-        var nummer = lage.woerter.filter(function (w) { return w.r === r && w.c === c; })[0];
-        if (nummer) {
-          var n = element("span", "skr-didaktikon-crossword__num");
-          n.textContent = nummer.nummer;
-          n.setAttribute("aria-hidden", "true");
-          zelle.appendChild(n);
-        }
-        var si = loesungsFelder.indexOf(feld);
-        if (si >= 0) {
-          zelle.classList.add("skr-didaktikon-crossword__cell--solution");
-          zelle.setAttribute("data-skr-didaktikon-crossword-solution-index", String(si + 1));
-        }
-        var eingabe = element("input");
-        eingabe.type = "text";
-        eingabe.setAttribute("maxlength", "2");
-        eingabe.setAttribute("autocomplete", "off");
-        eingabe.setAttribute("autocapitalize", "characters");
-        eingabe.setAttribute("spellcheck", "false");
-        eingabe.tabIndex = -1;
-        eingabe.setAttribute("aria-label", feld.woerter.map(function (fw) {
-          var w = lage.woerter[fw.wort];
-          return T(w.richtung === "H" ? "crosswordCellAcross" : "crosswordCellDown", { number: w.nummer, position: fw.stelle });
-        }).join("; "));
-        feld.eingabe = eingabe; feld.zelle = zelle;
-        zelle.appendChild(eingabe);
-        zeileEl.appendChild(zelle);
-      });
-      gitterEl.appendChild(zeileEl);
+    var state = didaktikon.crosswordState({
+      lage: lage, felder: felder, solution: loesung, storage: window.skr.storage, key: optionen.key,
+      words: eintraege.map(function (e) { return e.wort; })
     });
-    rollbar.appendChild(gitterEl);
+    new Raetsel(wurzel, state, loesungsFelder, optionen.restart);
+    return { words: lage.woerter.length, solution: !loesung || loesungsFelder.length > 0 };
+  }
 
-    var hinweise = element("div", "skr-didaktikon-crossword__clues");
-    var hinweisZu = [];
-    [["H", T("crosswordAcross"), "across"], ["V", T("crosswordDown"), "down"]].forEach(function (art) {
-      var liste = lage.woerter.map(function (w, wi) { return { w: w, wi: wi }; })
-        .filter(function (x) { return x.w.richtung === art[0]; })
-        .sort(function (a, b) { return a.w.nummer - b.w.nummer; });
-      if (!liste.length) { return; }
-      var gruppe = element("div", "skr-didaktikon-crossword__clue-group");
-      var titel = element("p", "skr-didaktikon-crossword__clue-title");
-      titel.textContent = art[1];
-      var ol = element("ol");
-      ol.setAttribute("data-skr-didaktikon-crossword-clues", art[2]);
-      liste.forEach(function (x) {
-        var item = element("li", "skr-didaktikon-crossword__clue");
-        var knopf = element("button");
-        knopf.type = "button";
-        var nr = element("span", "skr-didaktikon-crossword__clue-num");
-        nr.textContent = x.w.nummer;
-        knopf.appendChild(nr);
-        x.w.eintrag.hinweis.forEach(function (k) { knopf.appendChild(k.cloneNode(true)); });
-        knopf.addEventListener("click", function () { waehlen(x.wi); });
-        item.appendChild(knopf);
-        ol.appendChild(item);
-        hinweisZu[x.wi] = item;
-      });
-      gruppe.appendChild(titel);
-      gruppe.appendChild(ol);
-      hinweise.appendChild(gruppe);
+  /* --- Die Steuerung eines Rätsels ------------------------------------------------------------ */
+  function Raetsel(wurzel, state, loesungsFelder, neuBauen) {
+    var self = this;
+    this.state = state;
+    this.neuBauen = neuBauen;
+    this.view = view.create(wurzel, {
+      lage: state.lage, felder: state.felder, loesungsFelder: loesungsFelder,
+      waehlen: function (wi) { self.gehe(state.waehlen(wi)); }
     });
+    state.felder.forEach(function (f) { self.feld(f, self.view.eingaben[f.index]); });
+    this.knoepfe(this.view.knoepfe);
+    state.laden();
+    this.view.markieren(state);
+    this.view.pruefen(state);
+    wurzel.classList.add("skr-didaktikon-crossword--ready");
+  }
 
-    brett.appendChild(rollbar);
-    brett.appendChild(hinweise);
-    bedienung.appendChild(brett);
+  Raetsel.prototype.gehe = function (feld) {
+    if (!feld) { return; }
+    var eingabe = this.view.eingaben[feld.index];
+    this.state.aktuell = feld;
+    this.view.markieren(this.state);
+    eingabe.focus();
+    eingabe.select();
+  };
 
-    var loesungEl = null, loesungsEingaben = [];
-    if (loesungsFelder.length) {
-      loesungEl = element("div", "skr-didaktikon-crossword__solution");
-      var lt = element("p", "skr-didaktikon-crossword__solution-title");
-      lt.textContent = T("crosswordSolution");
-      var reihe = element("div", "skr-didaktikon-crossword__solution-letters");
-      loesungsFelder.forEach(function (f, i) {
-        var e = element("input");
-        e.type = "text"; e.readOnly = true; e.tabIndex = -1;
-        e.setAttribute("aria-label", T("crosswordSolutionCell", { position: i + 1 }));
-        reihe.appendChild(e);
-        loesungsEingaben.push(e);
-      });
-      loesungEl.appendChild(lt);
-      loesungEl.appendChild(reihe);
-      bedienung.appendChild(loesungEl);
-    }
-    var status = element("p", "skr-didaktikon-crossword__status", "status");
-    status.setAttribute("role", "status");
-    bedienung.appendChild(status);
+  /* Nach jeder Änderung der Buchstaben: zeigen und sichern. */
+  Raetsel.prototype.geaendert = function () {
+    this.view.pruefen(this.state);
+    this.state.sichern();
+  };
 
-    var leiste = element("div", "skr-didaktikon-crossword__actions");
-    function knopf(text, haken, wert) {
-      var k = element("button", "skr-btn skr-btn--ghost");
-      k.type = "button";
-      k.textContent = text;
-      k.setAttribute("data-skr-didaktikon-crossword-" + haken, wert || "");
-      leiste.appendChild(k);
-      return k;
-    }
-    var tippBuchstabe = knopf(T("crosswordHintLetter"), "hint", "letter");
-    var tippWort = knopf(T("crosswordHintWord"), "hint", "word");
-    var aufloesen = knopf(T("crosswordReveal"), "reveal");
-    var neu = knopf(T("crosswordRestart"), "reset");
-    bedienung.appendChild(leiste);
-    wurzel.appendChild(bedienung);
-
-    /* --- Zustand -------------------------------------------------------------- */
-    var aktuell = felder[0], richtung = "H", aufgeloest = false;
-    var SCHLUESSEL = "skr-didaktikon:crossword:" + location.pathname + ":" + (wurzel.id || index);
-    var PRUEFSUMME = pruefsumme(eintraege.map(function (e) { return e.wort; }).join(",") + "|" + loesung);
-
-    function sichern() {
-      try {
-        localStorage.setItem(SCHLUESSEL, JSON.stringify({
-          h: PRUEFSUMME, a: aufgeloest, e: felder.map(function (f) { return f.eingabe.value; })
-        }));
-      } catch (e) { /* ohne Speicher eben ohne Gedächtnis */ }
-    }
-    function vergessen() { try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* dito */ } }
-    function laden() {
-      var s;
-      try { s = JSON.parse(localStorage.getItem(SCHLUESSEL)); } catch (e) { return null; }
-      return (s && s.h === PRUEFSUMME && Array.isArray(s.e) && s.e.length === felder.length) ? s : null;
-    }
-
-    function wortAn(feld, r) {
-      var treffer = feld.woerter.filter(function (fw) { return lage.woerter[fw.wort].richtung === r; })[0];
-      return treffer ? treffer.wort : feld.woerter[0].wort;
-    }
-
-    function markieren() {
-      var wi = wortAn(aktuell, richtung);
-      richtung = lage.woerter[wi].richtung;
-      felder.forEach(function (f) {
-        f.eingabe.tabIndex = f === aktuell ? 0 : -1;
-        f.zelle.classList.toggle("skr-didaktikon-crossword__cell--word", lage.woerter[wi].felder.indexOf(f) >= 0);
-        f.zelle.classList.toggle("skr-didaktikon-crossword__cell--current", f === aktuell);
-      });
-      hinweisZu.forEach(function (li, i) {
-        li.classList.toggle("skr-didaktikon-crossword__clue--current", i === wi);
-        if (i === wi) { li.setAttribute("aria-current", "true"); } else { li.removeAttribute("aria-current"); }
-      });
-    }
-
-    function pruefen() {
-      var alle = true;
-      felder.forEach(function (f) { f.zelle.classList.remove("skr-didaktikon-crossword__cell--solved", "skr-didaktikon-crossword__cell--wrong"); });
-      lage.woerter.forEach(function (w, wi) {
-        var richtig = w.felder.every(function (f) { return f.eingabe.value === f.zeichen; });
-        // Vollständig, aber falsch: erst dann rot – ein halbes Wort ist noch kein Fehler.
-        var falsch = !richtig && w.felder.every(function (f) { return f.eingabe.value !== ""; });
-        if (!richtig) { alle = false; }
-        hinweisZu[wi].classList.toggle("skr-didaktikon-crossword__clue--solved", richtig);
-        hinweisZu[wi].classList.toggle("skr-didaktikon-crossword__clue--wrong", falsch);
-        if (richtig) { w.felder.forEach(function (f) { f.zelle.classList.add("skr-didaktikon-crossword__cell--solved"); }); }
-        if (falsch) { w.felder.forEach(function (f) { f.zelle.classList.add("skr-didaktikon-crossword__cell--wrong"); }); }
-      });
-      loesungsFelder.forEach(function (f, i) { loesungsEingaben[i].value = f.eingabe.value; });
-      status.textContent = alle ? T("crosswordSolved") : "";
-      wurzel.classList.toggle("skr-didaktikon-crossword--solved", alle);
-    }
-
-    function gehe(feld, fokus) {
-      if (!feld) { return; }
-      aktuell = feld;
-      markieren();
-      if (fokus !== false) { feld.eingabe.focus(); feld.eingabe.select(); }
-    }
-
-    function waehlen(wi) {
-      richtung = lage.woerter[wi].richtung;
-      var w = lage.woerter[wi];
-      gehe(w.felder.filter(function (f) { return !f.eingabe.value; })[0] || w.felder[0]);
-    }
-
-    /* Das nächste Feld in einer Richtung – über Lücken hinweg. */
-    function nachbar(feld, dr, dc) {
-      for (var r = feld.r + dr, c = feld.c + dc; r >= 0 && c >= 0 && r < lage.gitter.length && c < breite; r += dr, c += dc) {
-        if (feldAn[r + ":" + c]) { return feldAn[r + ":" + c]; }
-      }
-      return null;
-    }
-    /* Im aktuellen Wort weiter oder zurück. */
-    function imWort(feld, schritt) {
-      var w = lage.woerter[wortAn(feld, richtung)];
-      return w.felder[w.felder.indexOf(feld) + schritt] || null;
-    }
-
-    felder.forEach(function (f) {
-      f.eingabe.addEventListener("focus", function () {
-        if (aktuell !== f) { aktuell = f; markieren(); }
-      });
-      /* Ein zweiter Klick auf dasselbe Feld wechselt die Richtung – wo zwei Wörter kreuzen. */
-      f.eingabe.addEventListener("mousedown", function () {
-        if (aktuell === f && f.woerter.length > 1) { richtung = richtung === "H" ? "V" : "H"; markieren(); }
-      });
-      f.eingabe.addEventListener("input", function () {
-        var zeichen = begriff(f.eingabe.value).slice(-1);
-        f.eingabe.value = zeichen;
-        pruefen(); sichern();
-        if (zeichen) { gehe(imWort(f, 1) || f); }
-      });
-      f.eingabe.addEventListener("keydown", function (e) {
-        var ziel = null;
-        if (e.key === "ArrowRight") { ziel = nachbar(f, 0, 1); richtung = "H"; }
-        else if (e.key === "ArrowLeft") { ziel = nachbar(f, 0, -1); richtung = "H"; }
-        else if (e.key === "ArrowDown") { ziel = nachbar(f, 1, 0); richtung = "V"; }
-        else if (e.key === "ArrowUp") { ziel = nachbar(f, -1, 0); richtung = "V"; }
-        else if (e.key === "Backspace") {
-          e.preventDefault();
-          if (f.eingabe.value) { f.eingabe.value = ""; } else {
-            ziel = imWort(f, -1);
-            if (ziel) { ziel.eingabe.value = ""; }
-          }
-          pruefen(); sichern();
-          if (ziel) { gehe(ziel); }
-          return;
-        } else { return; }
-        e.preventDefault();
-        if (ziel) { gehe(ziel); } else { markieren(); }
-      });
+  Raetsel.prototype.feld = function (f, eingabe) {
+    var self = this, state = this.state;
+    eingabe.addEventListener("focus", function () {
+      if (state.aktuell !== f) { state.aktuell = f; self.view.markieren(state); }
     });
+    eingabe.addEventListener("mousedown", function () {
+      if (state.drehen(f)) { self.view.markieren(state); }
+    });
+    eingabe.addEventListener("input", function () {
+      var zeichen = state.eingeben(f, eingabe.value);
+      self.geaendert();
+      if (zeichen) { self.gehe(state.imWort(f, 1) || f); }
+    });
+    eingabe.addEventListener("keydown", function (e) { self.taste(f, e); });
+  };
 
-    function fragen(titel, text, ja) {
-      return (window.skr && window.skr.dialog)
-        ? window.skr.dialog.choose({ title: titel, text: text, choices: [{ label: ja, value: true, primary: true }] })
-        : Promise.resolve(window.confirm(titel));
+  var PFEILE = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+
+  /* Pfeile springen über Lücken und setzen die Richtung; Rückschritt leert und geht zurück. */
+  Raetsel.prototype.taste = function (f, e) {
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      var zurueck = this.state.zurueck(f);
+      this.geaendert();
+      if (zurueck) { this.gehe(zurueck); }
+      return;
     }
+    var pfeil = PFEILE[e.key];
+    if (!pfeil) { return; }
+    e.preventDefault();
+    var ziel = this.state.nachbar(f, pfeil[0], pfeil[1]);
+    if (ziel) { this.gehe(ziel); } else { this.view.markieren(this.state); }
+  };
 
-    tippBuchstabe.addEventListener("click", function () {
-      var feld = aktuell.eingabe.value === aktuell.zeichen
-        ? (lage.woerter[wortAn(aktuell, richtung)].felder.filter(function (f) { return f.eingabe.value !== f.zeichen; })[0] || aktuell)
-        : aktuell;
-      feld.eingabe.value = feld.zeichen;
-      pruefen(); sichern();
-      gehe(feld);
+  Raetsel.prototype.knoepfe = function (k) {
+    var self = this, state = this.state;
+    k.letter.addEventListener("click", function () {
+      var feld = state.tippBuchstabe();
+      self.geaendert();
+      self.gehe(feld);
     });
-    tippWort.addEventListener("click", function () {
-      lage.woerter[wortAn(aktuell, richtung)].felder.forEach(function (f) { f.eingabe.value = f.zeichen; });
-      pruefen(); sichern();
-      gehe(aktuell);
+    k.word.addEventListener("click", function () {
+      state.tippWort();
+      self.geaendert();
+      self.gehe(state.aktuell);
     });
-    aufloesen.addEventListener("click", function () {
+    k.reveal.addEventListener("click", function () {
       fragen(T("crosswordRevealTitle"), T("crosswordRevealText"), T("crosswordReveal")).then(function (ja) {
         if (!ja) { return; }
-        felder.forEach(function (f) { f.eingabe.value = f.zeichen; });
-        aufgeloest = true;
-        pruefen(); sichern();
+        state.aufloesen();
+        self.geaendert();
       });
     });
-    neu.addEventListener("click", function () {
-      fragen(T("crosswordRestartTitle"), T("crosswordRestartText"), T("crosswordRestart")).then(function (ja) {
-        if (!ja) { return; }
-        felder.forEach(function (f) { f.eingabe.value = ""; });
-        aufgeloest = false;
-        vergessen();
-        pruefen();
-        gehe(felder[0]);
-      });
-    });
+    k.reset.addEventListener("click", function () { self.neuBeginnen(); });
+  };
 
-    var stand = laden();
-    if (stand) {
-      felder.forEach(function (f, i) { f.eingabe.value = begriff(stand.e[i] || "").slice(-1); });
-      aufgeloest = !!stand.a;
+  /* Neu beginnen: nach der Rückfrage leer – oder, aus dem Pool, ein neues Rätsel. */
+  Raetsel.prototype.neuBeginnen = function () {
+    var self = this, state = this.state;
+    fragen(T("crosswordRestartTitle"), T(this.neuBauen ? "crosswordRestartPoolText" : "crosswordRestartText"), T("crosswordRestart")).then(function (ja) {
+      if (!ja) { return; }
+      state.vergessen();
+      if (self.neuBauen) { self.neuBauen(); return; }
+      state.leeren();
+      self.view.pruefen(state);
+      self.gehe(state.felder[0]);
+    });
+  };
+
+  /* --- Der Baustein: jedes Element mit dem Merkmal in der Seite ------------------------------- */
+  function daten(wurzel) {
+    /* Nach dem Bau die Nutzlast, in der Vorschau die Daten am Element (`skr.componentData`). */
+    var nutzlast = didaktikon.payload ? didaktikon.payload(wurzel) : null;
+    return nutzlast && Array.isArray(nutzlast.terms) ? nutzlast
+      : (window.skr.componentData ? window.skr.componentData(wurzel) : null);
+  }
+
+  document.querySelectorAll(".skr-didaktikon-crossword").forEach(function (wurzel, index) {
+    /* NICHT GEZOGEN (#622): Ein Rätsel aus dem Pool, das der Bau nicht ziehen konnte, trägt
+       `data-skr-didaktikon-undrawn` und nur einen Hinweis, keine Daten – es bleibt, wie es ist. */
+    if (wurzel.hasAttribute("data-skr-didaktikon-undrawn")) { return; }
+    var d = daten(wurzel);
+    if (!d) { return; }
+    var ort = location.pathname + ":" + (wurzel.id || index);
+    var schluessel = {
+      progress: "skr-didaktikon:crossword:" + ort,
+      selection: "skr-didaktikon:crossword-selection:" + ort,
+      draw: "skr-didaktikon:crossword-draw:" + ort
+    };
+    /* Aus dem Pool: ohne `pool` (payload.js) kein Rätsel – der Rückfall bleibt stehen. */
+    if (Array.isArray(d.groups)) {
+      var pool = didaktikon.pool;
+      if (pool && didaktikon.crosswordPool && pool.is(d) && Array.isArray(d.terms)) { didaktikon.crosswordPool(wurzel, d, pool, schluessel, render); }
+      return;
     }
-    markieren();
-    pruefen();
-    wurzel.classList.add("skr-didaktikon-crossword--ready");
+    render(wurzel, d, { key: schluessel.progress });
   });
 })();

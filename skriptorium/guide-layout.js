@@ -67,6 +67,9 @@
     document.addEventListener("change", function (e) {
       if (e.target && e.target.matches && e.target.matches('li > input[type="checkbox"]')) { update(); }
     });
+    /* Hat die Vorschau Inhalt ausgetauscht (`skr-content-replaced`), zählt sie neu – nach dem
+       Kern, der den Hörer schon vorher am Dokument hat (skr.js). */
+    document.addEventListener("skr-content-replaced", update);
   }
   var started = false;
   function once() { if (!started) { started = true; start(); } }

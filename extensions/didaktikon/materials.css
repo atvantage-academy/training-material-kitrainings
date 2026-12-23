@@ -14,12 +14,17 @@
   grid-template-columns: 1fr 1fr;
   gap: clamp(1.2rem, .8rem + 2vw, 2.5rem);
 }
-/* Themenblöcke ohne Nachschlage-Spalte behalten die Spaltenbreite – die
+/* Kategorien ohne Nachschlage-Spalte behalten die Spaltenbreite – die
    Übungsspalte soll von Block zu Block nicht springen. Erst auf schmalen
    Anzeigen fallen die Spalten untereinander. */
 @media (max-width: 768px) {
   .skr-didaktikon-materials { grid-template-columns: 1fr; gap: var(--skr-space-6); }
 }
+/* DIE LISTE der Startseite (#640): Übungen und Material einer Kategorie untereinander, in
+   der Reihenfolge der Themen. Was eine Übung ist, sagt die Plakette dahinter (`skr-badge` des
+   Kerns); eine optionale Übung trägt eine zweite. */
+.skr-didaktikon-materials--list { grid-template-columns: 1fr; }
+.skr-didaktikon-materials__tag { margin-left: var(--skr-space-2); vertical-align: middle; }
 
 /* `display: block` gilt für beide Formen: Als `<p>` ist der Kopf ohnehin ein
    Block, als `<span>` (Span-Form, siehe unten) würde er sonst mit dem ersten
@@ -43,7 +48,7 @@
 .skr-didaktikon-materials__col li { margin: 0 0 .45rem; }
 
 /* SPAN-FORM. Wo nur Span-Auszeichnung erlaubt ist – in einer `markdown="span"`-
-   Zelle der gruppierten Tabelle, etwa der Inhaltszelle einer Modulzeile –, steht
+   Zelle der gruppierten Tabelle, etwa der Inhaltszelle einer Themenzeile –, steht
    dieselbe Übersicht aus `<span>` und `<a>`: `span.skr-didaktikon-materials` mit
    `span.…__col`, darin `span.…__head` und die Verweise DIREKT, ohne Liste.
    Dieselben Klassen, keine neuen: Was die Form trägt, ist der Aufbau, nicht ein
@@ -63,7 +68,7 @@
 .skr-didaktikon-materials__col > .skr-doclink::after {
   top: calc((1lh - 1.05em) / 2);
 }
-/* Die Span-Form folgt in ihrer Zelle auf Text – der Modultitel steht davor.
+/* Die Span-Form folgt in ihrer Zelle auf Text – der Thementitel steht davor.
    Abstand darüber und ein knapperer Spaltenabstand, weil die Zelle schmaler ist
    als die Seite. Die Block-Form bleibt unberührt: Sie ist immer ein `<div>`. */
 span.skr-didaktikon-materials {
@@ -74,6 +79,171 @@ span.skr-didaktikon-materials {
   span.skr-didaktikon-materials { gap: var(--skr-space-3); }
 }
 
+/* --- Klappen, Suchen, Abhaken (#579) ---------------------------------------
+   Nur in der Übersicht der Startseite (`…__overview`); die Bedienelemente setzt
+   materials.js. Ohne Skript gibt es sie nicht, und alle Gruppen bleiben offen. */
+/* Was die Suche ausblendet (`hidden`), bleibt weg – auch wo eine Regel hier `display` setzt. */
+.skr-didaktikon-materials__overview [hidden] { display: none; }
+/* ZWEI SPALTEN: links die Beschriftungen untereinander – „Suchen:“ und „x von y erledigt“ –,
+   rechts linksbündig untereinander das Feld und der Knopf. Das Feld nimmt den Rest der
+   Zeile, so breit wie die Liste darunter; die Meldung der Suche steht rechts unter ihm.
+   Die Zeile des Fortschritts löst sich mit `display: contents` in das Raster auf. */
+.skr-didaktikon-materials__tools {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--skr-space-2) var(--skr-space-3);
+  margin: var(--skr-space-6) 0 0;
+}
+.skr-didaktikon-materials__tools > :not(.skr-didaktikon-materials__search-label),
+.skr-didaktikon-materials__reset { grid-column: 2; justify-self: start; }
+.skr-didaktikon-materials__tools > .skr-didaktikon-materials__search { justify-self: stretch; }
+.skr-didaktikon-materials__search-label,
+.skr-didaktikon-materials__count { grid-column: 1; }
+.skr-didaktikon-materials__search-label,
+.skr-didaktikon-materials__count {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--skr-color-ink-muted);
+}
+.skr-didaktikon-materials__search {
+  font: inherit;
+  color: var(--skr-color-ink);
+  background: var(--skr-color-bg);
+  border: 1px solid var(--skr-color-border);
+  border-radius: var(--skr-radius-sm);
+  padding: var(--skr-space-1) var(--skr-space-2);
+}
+.skr-didaktikon-materials__progress { display: contents; }
+.skr-didaktikon-materials__reset {
+  font: inherit;
+  font-size: .85rem;
+  color: var(--skr-color-ink-muted);
+  background: transparent;
+  border: 1px solid var(--skr-color-border);
+  border-radius: var(--skr-radius-sm);
+  padding: var(--skr-space-1) var(--skr-space-2);
+  cursor: pointer;
+}
+.skr-didaktikon-materials__reset:hover { color: var(--skr-color-ink); background: var(--skr-color-bg-subtle); }
+.skr-didaktikon-materials__status {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--skr-color-ink-muted);
+}
+.skr-didaktikon-materials__status:empty { display: none; }
+.skr-didaktikon-materials__search:focus-visible,
+.skr-didaktikon-materials__reset:focus-visible,
+.skr-didaktikon-materials__toggle:focus-visible,
+.skr-didaktikon-materials__mark:focus-visible {
+  outline: 2px solid var(--skr-color-accent);
+  outline-offset: 2px;
+}
+
+/* Die Überschrift einer Gruppe ist ein Knopf: ganze Breite, Schrift der Überschrift,
+   davor ein Winkel, der zeigt, ob die Gruppe offen ist. */
+.skr-didaktikon-materials__toggle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--skr-space-2);
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.skr-didaktikon-materials__toggle::before {
+  content: "";
+  flex: none;
+  width: .5em;
+  height: .5em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-.15em) rotate(45deg);
+  transition: transform .15s ease;
+}
+/* Mit dem Anker, den der Bau an die Überschrift hängt, stehen Knopf und Anker in einer Zeile, wie
+   am Akkordeon des Kerns: Der Knopf nimmt, was der Anker übrig lässt (#596). Gewählt wird der
+   Anker über seine Lage – das einzige `<a>` direkt in der Überschrift, materials-view.js lässt ihn
+   außerhalb des Knopfs –, weil seine Klasse im Vertrag des Skriptoriums intern ist. */
+.skr-didaktikon-materials__topic > h3:has(> a) { display: flex; align-items: center; }
+.skr-didaktikon-materials__topic > h3 > .skr-didaktikon-materials__toggle { flex: 1 1 auto; min-width: 0; }
+.skr-didaktikon-materials__topic > h3 > a { flex: none; }
+.skr-didaktikon-materials__topic--closed .skr-didaktikon-materials__toggle::before {
+  transform: rotate(-45deg);
+}
+.skr-didaktikon-materials__topic--closed > :not(h3) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-materials__toggle::before { transition: none; }
+}
+
+/* ERLEDIGT: Eine erledigte Übung tritt zurück – ihr Titel ausgegraut, direkt dahinter ein
+   grüner Haken. Dazu ein Knopf, der erst beim Überfahren oder mit dem Fokus im Eintrag
+   erscheint – „als erledigt“ mit Haken, „als offen“ mit Pfeil zurück. Er bleibt im Fluss der
+   Zeile und erreichbar mit der Tastatur (`opacity`, nicht `visibility` oder `display`), damit
+   nichts springt. Ohne Zeiger, der überfahren kann (Touch), steht er immer da.
+   Haken und Knopf stehen inline hinter dem Verweis: Bricht ein langer Titel um, folgen sie
+   seinem letzten Wort, statt in eine eigene Zeile zu rutschen. Beide stehen wie ein Symbol im
+   Text `.125em` unter der Grundlinie und gleich groß – die Grundlinie eines `inline-flex` ist
+   der untere Rand des Symbols, nicht der des Knopfs; so stehen Haken, Knopf und Text auf
+   einer Höhe. */
+.skr-didaktikon-materials__item--done > a { color: var(--skr-color-ink-muted); }
+.skr-didaktikon-materials__item--done > a:hover { color: var(--skr-color-ink); }
+.skr-didaktikon-materials__icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Marke und Knopf stehen im `<li>` hinter dem Verweis, also trifft sie der Flussrhythmus des
+   Kerns (`li > * + *`) mit `margin-top`. Als `inline-flex` sind sie atomare Inline-Kästen,
+   deren oberer Abstand die Zeile anhebt – daher den Außenabstand vollständig setzen. */
+.skr-didaktikon-materials__badge {
+  display: inline-flex;
+  vertical-align: -.125em;
+  margin: 0 0 0 var(--skr-space-1);
+  color: var(--skr-color-success);
+}
+.skr-didaktikon-materials__badge[hidden] { display: none; }
+.skr-didaktikon-materials__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -.125em;
+  margin: 0 0 0 var(--skr-space-1);
+  padding: 2px;
+  color: var(--skr-color-ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--skr-radius-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.skr-didaktikon-materials__item:hover .skr-didaktikon-materials__mark,
+.skr-didaktikon-materials__item:focus-within .skr-didaktikon-materials__mark { opacity: 1; }
+@media (hover: none) {
+  .skr-didaktikon-materials__mark { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-materials__mark { transition: none; }
+}
+.skr-didaktikon-materials__mark:hover {
+  color: var(--skr-color-success-ink);
+  background: var(--skr-color-bg-subtle);
+  border-color: var(--skr-color-success);
+}
+.skr-didaktikon-materials__item--done .skr-didaktikon-materials__mark:hover {
+  color: var(--skr-color-ink);
+  border-color: var(--skr-color-border);
+}
+
 @media print {
   .skr-didaktikon-materials__topic { break-inside: avoid; margin-top: 10pt; }
   .skr-didaktikon-materials__topic > h3 { font-size: 11pt; margin-bottom: 5pt; }
@@ -81,5 +251,12 @@ span.skr-didaktikon-materials {
   span.skr-didaktikon-materials { margin-top: 4pt; gap: 4pt 12pt; }
   .skr-didaktikon-materials__col li,
   .skr-didaktikon-materials__col > .skr-doclink { margin-bottom: 2pt; font-size: 9pt; }
+  /* Im Druck stehen alle Gruppen offen, ohne Bedienelemente. */
+  .skr-didaktikon-materials__tools,
+  .skr-didaktikon-materials__mark,
+  .skr-didaktikon-materials__toggle::before { display: none; }
+  .skr-didaktikon-materials__topic--closed > :not(h3),
+  .skr-didaktikon-materials__overview [hidden]:not(.skr-didaktikon-materials__reset):not(.skr-didaktikon-materials__badge) { display: revert; }
+  .skr-didaktikon-materials__topic--closed > .skr-didaktikon-materials { display: grid; }
 }
 }

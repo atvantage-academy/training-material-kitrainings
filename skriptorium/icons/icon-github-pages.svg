@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#0f6e7a" role="img" aria-label="GitHub Pages">
   <!-- Die Füllfarbe gilt nur ohne Maskenunterstützung: der Grundton des Akzents im Standard-Theme. Sonst färbt components.css das Zeichen über die Maske in der Farbe des Verweises. -->
   <!-- GITHUB PAGES, NICHT GITHUB. Ein Verweis auf ein Repository und ein Verweis auf
-       die daraus veroeffentlichte Seite sind zwei verschiedene Ziele, und der Leser
-       soll sie VOR dem Klick auseinanderhalten koennen. GitHub selbst hat dafuer
+       die daraus veröffentlichte Seite sind zwei verschiedene Ziele, und der Leser
+       soll sie VOR dem Klick auseinanderhalten können. GitHub selbst hat dafür
        keine eigene Marke - deshalb die Octocat-Marke plus eine Weltkugel.
 
        DIE AUSSPARUNG IST PFLICHT, nicht Zierde: Die Linkmarke wird als MASKE in der
        Akzentfarbe gerendert, also einfarbig. Ohne den ausgestanzten Kreis liefen
-       Octocat und Kugel zu einer Flaeche zusammen und das Zeichen waere nicht mehr
+       Octocat und Kugel zu einer Fläche zusammen und das Zeichen wäre nicht mehr
        zu lesen.
 
-       MASSE AUF 16 PIXEL GERECHNET - das ist die Groesse im Fliesstext (1em). Eine
-       feinere Kugel (Strichstaerke 1,5) war dort nur noch ein Fleck; bei 2 bleiben
-       Aequator und Meridian sichtbar. Nachgemessen im Browser gegen die bestehende
+       MASSE AUF 16 PIXEL GERECHNET - das ist die Größe im Fließtext (1em). Eine
+       feinere Kugel (Strichstärke 1,5) war dort nur noch ein Fleck; bei 2 bleiben
+       Äquator und Meridian sichtbar. Nachgemessen im Browser gegen die bestehende
        Octocat-Marke.
 
        DER AEUSSERE `transform` PASST DAS GANZE IN DIE viewBox. Ohne ihn ragte der
        Octocat 1,6 Einheiten nach links und 1,33 nach oben hinaus - er wurde also
-       beschnitten -, waehrend die Kugel unten rechts mit 0,2 Einheiten fast am Rand
-       klebte. Beides zusammen liess das Zeichen angeschnitten wirken. Gemessen mit
-       `getBBox()` im Browser, nicht geschaetzt; jetzt stehen ringsum 0,6 Einheiten
-       Luft. Wer an der Geometrie darunter etwas aendert, misst neu. -->
+       beschnitten -, während die Kugel unten rechts mit 0,2 Einheiten fast am Rand
+       klebte. Beides zusammen ließ das Zeichen angeschnitten wirken. Gemessen mit
+       `getBBox()` im Browser, nicht geschätzt; jetzt stehen ringsum 0,6 Einheiten
+       Luft. Wer an der Geometrie darunter etwas ändert, misst neu. -->
   <g transform="translate(2.486,2.364) scale(0.8976)">
   <defs>
     <mask id="skr-gh-pages-cut">

@@ -183,7 +183,7 @@
 
 
   /* --- Schulungsfarbe aus EINEM Wert ------------------------------------
-     Ein Schulungs-Repo trägt laut Vorgabe eine eigene Akzentfarbe. Bisher hiess
+     Ein Schulungs-Repo trägt laut Vorgabe eine eigene Akzentfarbe. Bisher hieß
      das VIER Handwerte: Akzent und Hero-Band, je für Light und Dark, wobei der
      Dark-Wert doppelt steht (Attribut- und `prefers-color-scheme`-Block). Das
      geht schief, und zwar unbemerkt: In einem Repo wurde ein Wert geändert und
@@ -228,30 +228,30 @@
   --skr-hero-bg-from-base: color-mix(in oklab, var(--skr-accent-base) 12%, var(--skr-color-bg));
 
 
-  /* --- Vertikaler Rhythmus, gemeinsam fuer BEIDE Inhaltsspalten -----------
-     Das Theme fuehrte dafuer zwei Systeme: Die gewoehnliche Seite hat eine
-     Hierarchie (Abstand vor einem Abschnitt, kleiner Abstand zwischen Bloecken,
-     fast keiner NACH einer Ueberschrift - dadurch bindet sie an ihren Text). Die
+  /* --- Vertikaler Rhythmus, gemeinsam für BEIDE Inhaltsspalten -----------
+     Das Theme führte dafür zwei Systeme: Die gewöhnliche Seite hat eine
+     Hierarchie (Abstand vor einem Abschnitt, kleiner Abstand zwischen Blöcken,
+     fast keiner NACH einer Überschrift - dadurch bindet sie an ihren Text). Die
      Guide-Spalte hatte `display: flex; gap: 3.5rem` und damit gar keine: Ein
-     `gap` behandelt alle Bloecke gleich.
+     `gap` behandelt alle Blöcke gleich.
 
-     Gemessen an einer Guide-Seite ergab das 60px zwischen einer Ueberschrift und
+     Gemessen an einer Guide-Seite ergab das 60px zwischen einer Überschrift und
      ihrem eigenen ersten Absatz - und ebenso 60px zum vorigen Absatz. Die
-     Ueberschrift gehoerte optisch zu nichts. Zwischen zwei Ueberschriften ohne
+     Überschrift gehörte optisch zu nichts. Zwischen zwei Überschriften ohne
      Text dazwischen waren es 84px.
 
-     Beide Spalten lesen jetzt dieselben drei Masse. Wer den Rhythmus einer
+     Beide Spalten lesen jetzt dieselben drei Maße. Wer den Rhythmus einer
      Unterlage anpassen will, setzt sie um - und muss nicht mehr die Klassen des
-     Themes ueberschreiben, was bei jeder Aenderung hier bricht. */
-  --skr-rhythm-block:      1.6rem;   /* zwischen zwei Bloecken im Fluss */
+     Themes überschreiben, was bei jeder Änderung hier bricht. */
+  --skr-rhythm-block:      1.6rem;   /* zwischen zwei Blöcken im Fluss */
   --skr-rhythm-section:    3.75rem;  /* vor einer h2 - eine neue Abschnittsebene */
   --skr-rhythm-subsection: 2.5rem;   /* vor einer h3 und tiefer */
-  --skr-rhythm-heading:    1.5rem;  /* NACH einer Ueberschrift - knapper als
-     der Blockabstand, damit die Ueberschrift an ihrem Text haengt und nicht frei
+  --skr-rhythm-heading:    1.5rem;  /* NACH einer Überschrift - knapper als
+     der Blockabstand, damit die Überschrift an ihrem Text hängt und nicht frei
      zwischen zwei Abschnitten schwebt. KNAPPER HEISST WIRKSAM KNAPPER: Bis 2.43.0
      stand hier 0.25rem und kam nie an, weil der Wert mit dem margin-top der
      Flussregel KOLLABIERT - gemessen waren es beide Male 17,6 px, und die gemeinte
-     Bindung gab es schlicht nicht. Die Flussregel nimmt Ueberschriften jetzt aus
+     Bindung gab es schlicht nicht. Die Flussregel nimmt Überschriften jetzt aus
      (guide.css), erst dadurch entscheidet dieser Wert wirklich. */
 
   --skr-transition: 160ms ease;
@@ -293,7 +293,7 @@
    -----------------------------------------------------------------------------
    So viele Zeilen zeigt ein Aufklappmenü, weitere rollen per Zeigen; das Tempo des
    Rollens als Faktor. Ein Theme setzt beide; nennt die Unterlage `nav.menu`, geht ihr
-   Wert vor (client.js liest ihn an der Kopfzeile, sonst diese Tokens).
+   Wert vor (nav-menus.js liest ihn an der Kopfzeile, sonst diese Tokens).
    ----------------------------------------------------------------------------- */
 :root {
   --skr-menu-rows:  7;
@@ -339,5 +339,34 @@
     --skr-color-accent-contrast:
       oklch(from var(--skr-color-accent) clamp(0, (l - 0.58) * -1e5, 1) 0 h);
   }
+}
+
+/* -----------------------------------------------------------------------------
+   Bearbeiten in der Vorschau (skriptorium#684)
+   -----------------------------------------------------------------------------
+   Alles, was `skr serve` zum Bearbeiten über die Seite legt – Leiste, Karten der Editoren, Chat,
+   Knöpfe an den Blöcken, „+“, Linien, Rahmen, Menüs –, liest diese Token, nie die Farben der
+   Unterlage: So hebt es sich von jedem Theme ab. Die Grundwerte setzt das Standard-Theme
+   (`--edit-*`); ein Theme kann sie oder diese Token überschreiben, muss es aber nicht. Hell und
+   dunkel je über `light-dark()`.
+   ----------------------------------------------------------------------------- */
+:root {
+  --skr-edit-accent:      light-dark(var(--edit-accent-light, #c026d3), var(--edit-accent-dark, #f472d0));
+  --skr-edit-accent-2:    light-dark(var(--edit-accent-2-light, #6d28d9), var(--edit-accent-2-dark, #a78bfa));
+  --skr-edit-on-accent:   light-dark(#ffffff, #1b0620);
+  --skr-edit-gradient:    linear-gradient(135deg, var(--skr-edit-accent), var(--skr-edit-accent-2));
+  --skr-edit-surface:     light-dark(color-mix(in srgb, var(--skr-edit-accent) 3%, #ffffff), color-mix(in srgb, var(--skr-edit-accent) 7%, #15111a));
+  --skr-edit-ink:         light-dark(#24182a, #f5edf7);
+  --skr-edit-muted:       light-dark(#6e5c75, #c2b3c8);
+  --skr-edit-soft:        color-mix(in srgb, var(--skr-edit-accent) 13%, transparent);
+  --skr-edit-line:        color-mix(in srgb, var(--skr-edit-accent) 42%, transparent);
+  --skr-edit-line-strong: var(--skr-edit-accent);
+  --skr-edit-glow:        0 0 0 1px color-mix(in srgb, var(--skr-edit-accent) 70%, transparent), 0 0 18px color-mix(in srgb, var(--skr-edit-accent) 42%, transparent), 0 10px 36px color-mix(in srgb, var(--skr-edit-accent-2) 30%, transparent);
+  --skr-edit-glow-soft:   0 0 12px color-mix(in srgb, var(--skr-edit-accent) 35%, transparent);
+  --skr-edit-font:        var(--edit-font, var(--skr-font-sans, system-ui, sans-serif));
+  --skr-edit-radius:      var(--edit-radius, 12px);
+  /* Abstand zwischen den Feldern eines Editors – über jeder Beschriftung, deutlich mehr als zwischen
+     Beschriftung und Feld (skriptorium#776). */
+  --skr-edit-field-gap:   1.25rem;
 }
 }

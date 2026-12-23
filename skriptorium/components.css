@@ -22,14 +22,14 @@
    CSS-Mask in currentColor – KEIN Emoji). „Kopieren“/„Kopiert!“ nur als Tooltip
    (title) und aria-label; nach dem Kopieren wechselt das Icon per .is-copied auf
    einen Haken. */
-.skr-copy, .skr-copy-md { padding: 7px; gap: 0; line-height: 0; }
-.skr-copy::before, .skr-copy-md::before {
+.skr-copy { padding: 7px; gap: 0; line-height: 0; }
+.skr-copy::before {
   content: ""; display: block; width: 18px; height: 18px;
   background-color: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.skr-copy.is-copied::before, .skr-copy-md.is-copied::before {
+.skr-copy.is-copied::before {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
           mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
 }
@@ -73,6 +73,49 @@
   border-color: currentColor;
 }
 
+/* EIN BILD IM WERKZEUG (etwa ein Benutzerbild in tools.after): mittig, auf die Fläche des
+   Knopfs zugeschnitten – jedes Werkzeug hat denselben Rahmen, gleich welches Format das Bild
+   mitbringt. */
+.skr-tool:has(> img) { overflow: hidden; }
+.skr-tool > img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+
+/* DIE EINSCHÜBE DER KOPFLEISTE (slots.mjs): tools.before und tools.after reihen ihre Knöpfe
+   in die Werkzeuge ein – im Abstand der Gruppe, ein Absatz um Inline-HTML zählt nicht.
+   menu.global steht abgesetzt ganz rechts: mit Abstand und Trennstrich, ein Bild darin
+   unbeschnitten, höchstens etwas höher als ein Werkzeug. */
+[data-skr-slot="tools.before"],
+[data-skr-slot="tools.after"],
+[data-skr-slot="menu.global"] {
+  display: flex; align-items: center; gap: var(--skr-space-2);
+  flex: none;
+}
+:is([data-skr-slot="tools.before"], [data-skr-slot="tools.after"], [data-skr-slot="menu.global"]) > p { display: contents; }
+[data-skr-slot="menu.global"] {
+  margin-left: var(--skr-space-3);
+  padding-left: var(--skr-space-3);
+  border-left: 1px solid var(--skr-border-soft);
+}
+/* footer.notes steht in der Zeile mit dem Copyright: im Fluss der Zeile, ein Absatz um den
+   Text zählt nicht; mehrere Beiträge (je Extension ein Block) trennt „·“ wie die übrigen
+   Angaben der Zeile. */
+[data-skr-slot="footer.notes"],
+[data-skr-slot="footer.notes"] > p { display: inline; margin: 0; }
+[data-skr-slot="footer.notes"] + [data-skr-slot="footer.notes"]::before { content: " · "; }
+
+/* Mehrere globale Menüs (je Extension ein Block) stehen hinter EINEM Trennstrich. */
+[data-skr-slot="menu.global"] + [data-skr-slot="menu.global"] {
+  margin-left: var(--skr-space-2);
+  padding-left: 0;
+  border-left: 0;
+}
+[data-skr-slot="menu.global"] img {
+  max-height: calc(var(--skr-tool-size, 34px) + 6px);
+  width: auto;
+}
+
 /* Sprachumschalter – der einzige Werkzeugknopf mit TEXT statt Zeichen: Er trägt den
    Sprachcode der Zielsprache („EN“). Ein Globus-Symbol sagt „irgendeine Sprache“,
    zwei Buchstaben sagen WELCHE – und zwar ohne Grafik, ohne Menü und in jeder Sprache
@@ -96,9 +139,9 @@
 }
 
 /* THEMES ZUR WAHL – neben dem Farbschema, nur wenn die Unterlage mehrere Themes anbietet
-   (tools.html, bedient von client.js). Ein Menü unter dem Knopf, je Theme ein Eintrag mit
+   (tools.html, bedient von display.js). Ein Menü unter dem Knopf, je Theme ein Eintrag mit
    Vorschaubild oder zwei Farbfeldern (Akzent auf Grund, hell und dunkel – gemessen von
-   client.js, `--skr-swatch-ground`) und dem Namen. Der gewählte trägt `aria-checked`. */
+   display.js, `--skr-swatch-ground`) und dem Namen. Der gewählte trägt `aria-checked`. */
 .skr-themes { position: relative; display: inline-flex; }
 .skr-themes__list {
   position: absolute; top: 100%; right: 0; z-index: 60;
@@ -147,7 +190,7 @@
 
 /* Drucken – kompakter Icon-Button wie die Kopier-Buttons: Icon als CSS-Maske in
    currentColor, KEIN Emoji. Beschriftung nur als Tooltip und aria-label.
-   Verdrahtet von client.js ([data-skr-print]) bzw. presentation.js
+   Verdrahtet von print.js ([data-skr-print]) bzw. presentation.js
    ([data-skr-present-print]); im Ausdruck ausgeblendet (print.css). */
 .skr-tool--print::before {
   content: ""; display: block; width: 18px; height: 18px;
@@ -157,7 +200,7 @@
 }
 
 /* Der Kopier-Button IM Code-Block (`pre > button`, absolut oben rechts – gesetzt in
-   client.js) erscheint erst beim Überfahren des Blocks. Dauerhaft sichtbar
+   tools.js) erscheint erst beim Überfahren des Blocks. Dauerhaft sichtbar
    verdeckt er das rechte Ende der ersten Code-Zeile.
 
    Bewusst `opacity` statt `display: none`: Der Button bleibt im Baum und damit für
@@ -166,8 +209,7 @@
    unsichtbaren Button anspringen. `.is-copied` bleibt sichtbar, damit die
    Haken-Rückmeldung nicht verschwindet, wenn die Maus den Block sofort verlässt.
 
-   Betrifft nur den Code-Button: `.skr-copy-md` im Hero steht nicht in einem
-   `pre` und bleibt unverändert. Die Transition neutralisiert
+   Die Transition neutralisiert
    `prefers-reduced-motion` global (base.css). */
 /* LAGE: oben rechts im Block, über die Stellschrauben `--skr-copy-top` und
    `--skr-copy-right` (stabil) – kein `style` des Skripts steht dagegen. */
@@ -206,7 +248,7 @@ pre > .skr-copy.is-copied { opacity: 1; }
    In Button-Größe ist ein QR-Code NICHT scannbar – ein Modul wäre etwa ein Pixel
    breit. Er ist hier nur das Zeichen des Knopfs. Den scannbaren Code zeigt ein
    Klick in einem Popup in der Mitte der Seite, darunter die Adresse, die er trägt
-   (client.js baut es, gestaltet in site.css).
+   (tools.js baut es, gestaltet in site.css).
 
    DER KNOPF WÄCHST NICHT MEHR. Bis 4.1 vergrößerte er sich beim Überfahren aus
    seiner Ecke über die Nachbarn – gemeldet als störend, sobald die Maus nur
@@ -216,7 +258,7 @@ pre > .skr-copy.is-copied { opacity: 1; }
    `--skr-qr-now` ist die Kantenlänge der Fläche und folgt der Größe; `-pad` und
    `-shadow` stellt die Präsentation je Ort um.
 
-   Aufbau (`client.js` hängt die Fläche und das SVG ein):
+   Aufbau (`tools.js` hängt die Fläche und das SVG ein):
      button.skr-qr            Schaltfläche in Button-Größe, [hidden] bis fertig
        span.skr-qr__box       weiße Fläche mit Rahmen
          svg                          Ruhezone + Module                             */
@@ -322,7 +364,8 @@ pre > .skr-copy.is-copied { opacity: 1; }
    DIE MARKEN STEHEN IN DER KONFIGURATION (`linkmarks`, Vorgaben in
    skriptorium.defaults.yml; Theme und Unterlage ergänzen sie). Das Stylesheet dazu
    erzeugt der Bau (/skriptorium/linkmarks.css, adapter/hugo/project.mjs): je Marke ein
-   Muster über `href` im Inhalt bei Spezifität null (`:where()`), die Klasse
+   Muster über `href` im Inhalt und an den Verweisen der Karte „Ressourcen“ der
+   Seitenleiste bei Spezifität null (`:where()`), die Klasse
    `skr-linkmark--«name»`, die sie erzwingt, die Rückfallmarke für jeden übrigen Verweis
    nach draußen und das Icon als Maske in der Farbe des Verweises (`currentColor`; ein
    über `url()` geladenes SVG kennt die Farbe der Seite nicht).
@@ -335,6 +378,48 @@ pre > .skr-copy.is-copied { opacity: 1; }
    nimmt das erzeugte Stylesheet mit weg.                                      */
 .skr-linkmark--none a::before,
 a.skr-linkmark--none::before { content: none; }
+
+/* --- Anker an Überschriften (`skr-heading-anchor`) ---------------------------
+   EIN VERWEIS AUF DEN ABSCHNITT, NEBEN DER ÜBERSCHRIFT. Der Bau setzt ihn als letztes
+   Kind in jede Überschrift h2 bis h4 mit Kennung (Schalter `headings.anchors`,
+   content.html): `<a href="#«id»">` mit Namen in `aria-label`, darin das Symbol
+   (`__icon`, aria-hidden). Der Klick ist ein gewöhnlicher Sprung – der Anker steht in der
+   Adresse, die Seite lädt nicht neu, `scroll-padding-top` (base.css) hält die
+   Überschrift unter der Kopfzeile.
+
+   UNSICHTBAR, BIS MAN IHN BRAUCHT: beim Überfahren der Überschrift und mit dem Fokus der
+   Tastatur – den Rahmen setzt `:focus-visible` in base.css. Ohne Zeiger, der überfahren
+   kann (Touch), steht er immer da. Das Symbol ist eine Maske in der Farbe des Verweises
+   (sekundärer Text, beim Überfahren der Akzent); kein `::before`, das nähme
+   `skr-linkmark--none` an einem Vorfahren mit weg. Mindestens 24 px groß (Zielgröße). */
+.skr-heading-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-width: 24px;
+  min-height: 24px;
+  margin-inline-start: var(--skr-space-2, 8px);
+  border-radius: var(--skr-radius, 4px);
+  color: var(--skr-color-ink-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+:is(h2, h3, h4):hover > .skr-heading-anchor,
+.skr-heading-anchor:focus-visible { opacity: 1; }
+.skr-heading-anchor:hover { color: var(--skr-color-accent-text); }
+@media (hover: none) { .skr-heading-anchor { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .skr-heading-anchor { transition: opacity .15s ease; } }
+.skr-heading-anchor__icon {
+  display: block;
+  width: .8em;
+  height: .8em;
+  min-width: 14px;
+  min-height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 /* --- Callouts / Hinweisboxen (Ergänzung des Kerns; das Theme setzt keine) -- */
 .skr-callout {
@@ -389,7 +474,7 @@ a.skr-linkmark--none::before { content: none; }
 
    Die mittige Darstellung macht CSS allein (`[open]`), nicht das Skript: Der
    native Umschalter von `<details>` schaltet `[open]`, daran hängen Overlay und
-   Panel. client.js ergänzt nur die Bequemlichkeiten, die `<details>` nicht
+   Panel. reveal.js ergänzt nur die Bequemlichkeiten, die `<details>` nicht
    mitbringt: Klick daneben und ESC schließen, und ein Rahmen um den Inhalt
    (`__body`), damit Panel und Overlay getrennt liegen.
 
@@ -421,7 +506,7 @@ a.skr-linkmark--none::before { content: none; }
    Für Stellen ohne Platz für einen Titel – eine Tabellenzelle, das Ende einer
    Zeile. Die Auslösung ist ein runder Knopf mit Info-Zeichen; der Titel steckt
    als visuell verborgener Text im `summary` und ist damit NICHT weg: Screenreader
-   lesen ihn, und client.js übernimmt ihn als Überschrift des Panels.
+   lesen ihn, und reveal.js übernimmt ihn als Überschrift des Panels.
 
        <details class="skr-reveal skr-reveal--info" markdown="1">
        <summary><span class="skr-visually-hidden">«Titel»</span></summary>
@@ -433,9 +518,9 @@ a.skr-linkmark--none::before { content: none; }
    nicht. Ohne `margin`, damit der Knopf in einer Tabellenzeile nicht ausbricht. */
 .skr-reveal--info { display: inline-block; margin: 0; vertical-align: middle; }
 /* NEBEN EINEM `<code>` SITZT DER KNOPF ZU TIEF. `middle` richtet an der Mitte der
-   Textzeile aus; eine Code-Auszeichnung hat durch ihren Innenabstand eine hoehere Box,
-   deren Mitte darueber liegt - gemessen 13px Versatz. An der Grundlinie stimmt es
-   (gemessen: 2px Rest). Nur fuer diesen Nachbarn, damit der Knopf im Fliesstext bleibt,
+   Textzeile aus; eine Code-Auszeichnung hat durch ihren Innenabstand eine höhere Box,
+   deren Mitte darüber liegt - gemessen 13px Versatz. An der Grundlinie stimmt es
+   (gemessen: 2px Rest). Nur für diesen Nachbarn, damit der Knopf im Fließtext bleibt,
    wo er ist. */
 code + .skr-reveal--info { vertical-align: baseline; }
 .skr-reveal--info > summary {
@@ -456,7 +541,7 @@ code + .skr-reveal--info { vertical-align: baseline; }
 }
 
 /* Abdunkelung hinter dem Panel. Sie sitzt am `details` selbst, damit kein
-   zusätzliches Element nötig ist – der Klick darauf schließt (client.js). */
+   zusätzliches Element nötig ist – der Klick darauf schließt (reveal.js). */
 .skr-reveal[open]::before {
   content: ""; position: fixed; inset: 0; z-index: 60;
   background: rgba(2, 6, 23, .6);
@@ -478,9 +563,23 @@ code + .skr-reveal--info { vertical-align: baseline; }
   border: 1px solid var(--skr-color-border);
   border-radius: var(--radius-dark, 6px);
   box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+  /* Das Scrollen bleibt im Panel: An seinem Ende reicht der Browser es nicht
+     an die Seite dahinter weiter. */
+  overscroll-behavior: contain;
+}
+/* Solange ein Panel offen ist, steht die Seite dahinter still – auch über der
+   Abdunkelung und bei einem Panel ohne eigenen Scrollbereich. `overflow:
+   hidden` behält die Scroll-Position; `scrollbar-gutter` hält den Platz der
+   Leiste frei, damit die Seite beim Öffnen nicht zur Seite springt. Nur am
+   Bildschirm: Zum Drucken öffnet print.js alle Panels. */
+@media screen {
+  html:has(.skr-reveal[open] .skr-reveal__body) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
 }
 /* `--lifted`: In einer Präsentation liegt das Panel in einer Ebene
-   (`__layer`), die client.js als Popover in die oberste Ebene des Browsers
+   (`__layer`), die reveal.js als Popover in die oberste Ebene des Browsers
    hebt. Die Ebene füllt das Fenster und dunkelt ab; das Fixierte am `details`
    entfällt dort. Das Panel darin steht wie sonst – fixiert, nun am Fenster. */
 .skr-reveal--lifted[open]::before { display: none; }
@@ -490,31 +589,44 @@ code + .skr-reveal--info { vertical-align: baseline; }
   overflow: visible; color: inherit;
   background: rgba(2, 6, 23, .6);
 }
-/* `--wide`: ein breiteres Panel fuer BREITEN Inhalt - eine Vergleichstabelle mit
+/* `--wide`: ein breiteres Panel für BREITEN Inhalt - eine Vergleichstabelle mit
    mehreren Spalten steht in 780px entweder gequetscht oder im Scrollbereich, und
-   beides nimmt ihr genau das, wofuer man sie oeffnet. Die Vorgabe bleibt schmal:
-   Fuer die haeufige Info-Schaltflaeche mit zwei Saetzen waere eine lange Zeile
+   beides nimmt ihr genau das, wofür man sie öffnet. Die Vorgabe bleibt schmal:
+   Für die häufige Info-Schaltfläche mit zwei Sätzen wäre eine lange Zeile
    schlechter zu lesen, nicht besser. */
 .skr-reveal--wide[open] > .skr-reveal__body,
 .skr-reveal--wide > .skr-reveal__layer > .skr-reveal__body { width: min(96vw, 1180px); }
 .skr-reveal__body > :first-child { margin-top: 0; }
 .skr-reveal__body > :last-child { margin-bottom: 0; }
-/* Der Titel wird im Panel wiederholt, damit sichtbar bleibt, was man geöffnet
-   hat – gesetzt von client.js aus dem `summary`. */
-.skr-reveal__title {
+/* Kopfzeile des Panels (reveal.js): Titel links, Kreuz rechts in derselben
+   Zeile, vertikal aneinander ausgerichtet. Sie bleibt oben stehen, während der
+   Inhalt darunter scrollt – mit dem Hintergrund des Panels, damit nichts
+   durchscheint. Den oberen Innenabstand trägt sie selbst, sonst liefe der
+   Inhalt darüber noch durchs Bild. */
+.skr-reveal__body:has(> .skr-reveal__head) { padding-top: 0; }
+.skr-reveal__head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: var(--skr-space-3);
   margin: 0 0 var(--skr-space-4);
-  font-size: 1.05rem;
-  padding-bottom: var(--skr-space-2);
+  padding: var(--skr-space-6) 0 var(--skr-space-2);
+  background: var(--skr-color-bg);
   border-bottom: 1px solid var(--skr-color-border);
 }
-/* Schließen-Kreuz oben rechts im Panel (client.js). */
+/* Der Titel wird im Panel wiederholt, damit sichtbar bleibt, was man geöffnet
+   hat – gesetzt von reveal.js aus dem `summary`. */
+.skr-reveal__title {
+  flex: 1; min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+}
+/* Schließen-Kreuz rechts in der Kopfzeile (reveal.js). */
 .skr-reveal__close {
-  position: absolute; top: var(--skr-space-3); right: var(--skr-space-3);
+  flex: none;
   border: 0; background: transparent; color: inherit;
   font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 .2rem;
   /* Mindestens 24x24 - darunter verlangt WCAG 2.5.8 freien Abstand ringsum, den
      ein Kreuz in der Ecke eines Panels nicht hat. Das Zeichen bleibt gleich groß;
-     nur die anklickbare Flaeche waechst. */
+     nur die anklickbare Fläche wächst. */
   min-width: 24px; min-height: 24px;
 }
 
@@ -648,7 +760,7 @@ code + .skr-reveal--info { vertical-align: baseline; }
 }
 /* HÖCHSTBREITE je Segment: „Entwickler“ passt bequem hinein, gut ein Viertel Luft
    dazu. Längere Titel – etwa „Gast – Rolle“ eines zusammengesetzten Gasts – enden mit
-   „…“; den vollen Titel setzt client.js dann in den Tooltip. Stellschraube für Themes:
+   „…“; den vollen Titel setzt navigation.js dann in den Tooltip. Stellschraube für Themes:
    `--skr-header-role-max-width` (stabil). */
 .skr-header__role {
   border: 0; border-radius: 999px; padding: 0.3rem 0.85rem;
@@ -668,8 +780,8 @@ code + .skr-reveal--info { vertical-align: baseline; }
   .skr-header__role { padding: 0.25rem 0.6rem; font-size: 0.8125rem; }
 }
 /* AUSWAHLLISTE statt Segmenten, wenn diese auch in der Mitte gekürzt nicht mehr
-   lesbar wären (client.js setzt `skr-header--role-select`). Dieselbe Pille, ein Pfeil
-   am Ende; die Einträge kürzt client.js in der Mitte, der volle Titel steht im Tooltip.
+   lesbar wären (navigation.js setzt `skr-header--role-select`). Dieselbe Pille, ein Pfeil
+   am Ende; die Einträge kürzt navigation.js in der Mitte, der volle Titel steht im Tooltip.
    Stellschraube für die Breite: `--skr-header-role-select-max-width` (stabil). */
 .skr-header__role-select { display: none; }
 .skr-header--role-select .skr-header__roles { display: none; }
@@ -694,7 +806,7 @@ code + .skr-reveal--info { vertical-align: baseline; }
 }
 @media print { .skr-header__roles, .skr-header__role-select { display: none !important; } }
 
-/* --- Anhang der Wortmarke (`badge.label`, sonst Titel der Site) -----------------
+/* --- Anhang der Wortmarke (`badge.label`, sonst `brand.label`, sonst Titel der Site)
    Durch einen Strich abgesetzt. Er WEICHT ALS ERSTES: Sein hoher Schrumpffaktor lässt
    ihn kleiner werden, bevor Wortmarke oder Kennzeichen nachgeben, und schmal
    (Burger-Menü) entfällt er ganz. Der Abstand der Kopfzeile (32 px) ist halbiert,
@@ -857,7 +969,7 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 @media (max-width: 600px) {
   /* NEBEN DER WORTMARKE, nicht am rechten Rand. Im Markup steht der Knopf direkt
      hinter ihr; ohne `margin-left: auto` bleibt er dort. Den Rechtsschub
-     uebernehmen die Werkzeuge. */
+     übernehmen die Werkzeuge. */
   .skr-header__burger { display: inline-flex; flex: none; margin-left: var(--skr-space-3); }
   .skr-header__nav {
     display: none;
@@ -890,12 +1002,12 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   color: var(--skr-color-headline);
 }
 .skr-header__grouptoggle:hover,
-/* Auch hier der Kind-Selektor: Mit dem Nachfahren faerbte sich beim Fokus in der
+/* Auch hier der Kind-Selektor: Mit dem Nachfahren färbte sich beim Fokus in der
    ersten Ebene der Schalter der dritten gleich mit ein - zwei hervorgehobene
-   Eintraege, obwohl nur einer den Fokus hat. */
+   Einträge, obwohl nur einer den Fokus hat. */
 .skr-header__group:focus-within > .skr-header__grouptoggle { color: var(--skr-color-accent-text); }
-/* `flex: none`: Der Pfeil schrumpft nie. Die laengste Beschriftung bestimmt die Breite des
-   Menues, und ihr Pfeil fiel sonst auf 0px - die Gruppe sah aus wie ein Verweis (gemessen). */
+/* `flex: none`: Der Pfeil schrumpft nie. Die längste Beschriftung bestimmt die Breite des
+   Menüs, und ihr Pfeil fiel sonst auf 0px - die Gruppe sah aus wie ein Verweis (gemessen). */
 .skr-header__caret { display: inline-flex; flex: none; font-size: 0.6875rem; line-height: 1; }
 /* Icon vor dem Titel einer Karte (`<img class="skr-linkicon">`). Quadratische
    Quellbilder werden – wie Profilbilder – KREISRUND dargestellt (quadratisch +
@@ -926,17 +1038,17 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   top: -14px; height: 18px; pointer-events: auto;
 }
 /* NUR DAS EIGENE UNTERMENUE, nicht alles darunter. Der Nachfahren-Selektor
-   traf beim Ueberfahren der ersten Ebene AUCH die Menues der dritten - sie
-   standen damit offen, bevor jemand den Eintrag der zweiten beruehrt hatte.
-   Mit `>` oeffnet jede Gruppe genau ihr eigenes Menue; die dritte Ebene
+   traf beim Überfahren der ersten Ebene AUCH die Menüs der dritten - sie
+   standen damit offen, bevor jemand den Eintrag der zweiten berührt hatte.
+   Mit `>` öffnet jede Gruppe genau ihr eigenes Menü; die dritte Ebene
    erscheint erst, wenn ihre eigene Gruppe Hover oder Fokus hat. */
 .skr-header__group:hover > .skr-header__submenu,
 .skr-header__group:focus-within > .skr-header__submenu,
 .skr-header__submenu[data-open] { display: flex; }
 .skr-header__submenu a {
   padding: 8px 20px; font-size: 1rem; font-weight: 500;
-  /* Einzeilig; nur ein seitliches Menue, das auf keiner Seite Platz hat, schaltet per
-     Skript auf Umbruch (chooseSide in client.js). */
+  /* Einzeilig; nur ein seitliches Menü, das auf keiner Seite Platz hat, schaltet per
+     Skript auf Umbruch (chooseSide in nav-menus.js). */
   white-space: var(--skr-submenu-wrap, nowrap);
   text-decoration: none; color: var(--skr-color-headline);
 }
@@ -959,28 +1071,28 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
      `data-open`, gibt dem Button aber gleichzeitig den Fokus — die Gruppe matcht
      `:focus-within`, `display: none` bleibt, und das Menü klappt nie auf. */
 
-  /* --- Im Burger: die Hoehe traegt die Bewegung ---------------------------- *
+  /* --- Im Burger: die Höhe trägt die Bewegung ---------------------------- *
      Hier klappt nichts auf, hier WAECHST etwas - und man muss sehen, dass das eine
-     Menue zugeht, waehrend das andere aufgeht.
+     Menü zugeht, während das andere aufgeht.
 
      GEMACHT MIT DER GITTERZEILE, nicht mit `max-height`. Der erste Versuch stand
-     auf `max-height: 150vh` fuer offen und 0 fuer zu: Beim Zuklappen faellt der
-     Wert dann erst durch 150 Bildschirmhoehen, bevor er die echte Hoehe
+     auf `max-height: 150vh` für offen und 0 für zu: Beim Zuklappen fällt der
+     Wert dann erst durch 150 Bildschirmhöhen, bevor er die echte Höhe
      unterschreitet - sichtbar wird nur das letzte Zehntel, und das sieht aus wie
      ein Sprung (gemessen: nach 80 ms bereits geschlossen). `0fr` -> `1fr` rechnet
-     mit der WIRKLICHEN Hoehe und braucht dafuer kein zusaetzliches Element.
+     mit der WIRKLICHEN Höhe und braucht dafür kein zusätzliches Element.
 
-     Das Klappfeld bekommt eine Hoehengrenze und scrollt - sonst raegte ein tiefes
-     Menue auf dem Handy unter den Bildschirmrand.
+     Das Klappfeld bekommt eine Höhengrenze und scrollt - sonst ragte ein tiefes
+     Menü auf dem Handy unter den Bildschirmrand.
 
-     `visibility` schaltet verzoegert: erst nach der Bewegung unsichtbar, beim
-     Oeffnen sofort. So ist nichts mit der Tastatur erreichbar, was zu ist.       */
+     `visibility` schaltet verzögert: erst nach der Bewegung unsichtbar, beim
+     Öffnen sofort. So ist nichts mit der Tastatur erreichbar, was zu ist.       */
   .skr-header__nav {
       max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain;
 }
   .skr-header__nav .skr-header__group {
-      display: grid; /* `minmax(0, …)` ist noetig: `0fr` allein ist die Kurzform fuer
-     `minmax(auto, 0fr)`, und das `auto` haelt die Zeile auf der Mindesthoehe des
+      display: grid; /* `minmax(0, …)` ist nötig: `0fr` allein ist die Kurzform für
+     `minmax(auto, 0fr)`, und das `auto` hält die Zeile auf der Mindesthöhe des
      Inhalts - gemessen blieben 12px Innenabstand stehen statt null. */
   grid-template-rows: auto minmax(0, 0fr);
       transition: grid-template-rows 220ms ease;
@@ -1010,16 +1122,16 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 
 /* --- TopNav: drei Ebenen, eingebettete Gruppen, Burger ------------------- *
    Die Regeln oben tragen Ebene 1 und 2. Hier kommt dazu:
-     - Ebene 3 als seitlich ausfahrendes Menue (rechts, sonst links)
+     - Ebene 3 als seitlich ausfahrendes Menü (rechts, sonst links)
      - eingebettete Gruppen mit Querstrich (`__set`)
-     - die Burger-Fassung fuer BEIDE Faelle: schmaler Viewport (Media Query oben)
+     - die Burger-Fassung für BEIDE Fälle: schmaler Viewport (Media Query oben)
        und zu volle Leiste (`--compact`, gesetzt aus der Anzahl oder gemessen)   */
 
 /* --- Eingebettete Gruppe -------------------------------------------------- */
-/* Ein Eintrag mit `menu: embedded` bleibt IM Menue und wird durch einen Strich
+/* Ein Eintrag mit `menu: embedded` bleibt IM Menü und wird durch einen Strich
    abgetrennt. Der Strich sitzt oben an der Gruppe, nicht zwischen je zwei
-   Eintraegen: So trennt er die Gruppe vom Vorherigen, ohne die Eintraege
-   untereinander zu zerschneiden. Die erste Gruppe im Menue bekommt keinen -
+   Einträgen: So trennt er die Gruppe vom Vorherigen, ohne die Einträge
+   untereinander zu zerschneiden. Die erste Gruppe im Menü bekommt keinen -
    dort ist nichts zu trennen. */
 .skr-header__set { display: flex; flex-direction: column; }
 .skr-header__set + .skr-header__set,
@@ -1041,20 +1153,20 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--skr-color-ink-muted);
 }
-/* EINE ZWEITE, LEISERE LINIE - zwischen der Ueberschrift und ihren Kindern.
-   Ohne sie unterschied nur die Schriftart Gruppe von Eintrag, und das traegt
-   nicht. Sie ist ausdruecklich NICHT der Trenner von oben und unten: Der laeuft
-   durch die volle Breite und schneidet die Gruppe aus dem Menue heraus; diese
-   hier haelt links und rechts Abstand und gliedert nur INNERHALB der Gruppe.
-   Deshalb auch duenner getoent statt derselben Farbe. */
+/* EINE ZWEITE, LEISERE LINIE - zwischen der Überschrift und ihren Kindern.
+   Ohne sie unterschied nur die Schriftart Gruppe von Eintrag, und das trägt
+   nicht. Sie ist ausdrücklich NICHT der Trenner von oben und unten: Der läuft
+   durch die volle Breite und schneidet die Gruppe aus dem Menü heraus; diese
+   hier hält links und rechts Abstand und gliedert nur INNERHALB der Gruppe.
+   Deshalb auch dünner getönt statt derselben Farbe. */
 .skr-header__setlabel::after {
   content: ""; position: absolute; bottom: 0; left: 14px; right: 14px;
   border-bottom: 1px solid color-mix(in srgb, var(--skr-border-soft) 55%, transparent);
 }
-/* Die Ueberschrift IST der buendelnde Eintrag. Hat er ein Ziel, ist sie ein Link -
-   dann muss sie sich auch wie einer anfuehlen. Die Basisregel fuer Menue-Links
-   (`__submenu a`) wuerde sie sonst zur gewoehnlichen Zeile machen; der
-   Kompound-Selektor haelt die Ueberschriftenform. */
+/* Die Überschrift IST der bündelnde Eintrag. Hat er ein Ziel, ist sie ein Link -
+   dann muss sie sich auch wie einer anfühlen. Die Basisregel für Menü-Links
+   (`__submenu a`) würde sie sonst zur gewöhnlichen Zeile machen; der
+   Kompound-Selektor hält die Überschriftenform. */
 .skr-header__submenu a.skr-header__setlabel--link {
   padding: 4px 20px 2px; font-size: 0.75rem; text-decoration: none;
   color: var(--skr-color-ink-muted);
@@ -1069,12 +1181,12 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 .skr-header__grouptoggle--sub {
   width: 100%; justify-content: space-between;
   padding: 8px 20px; font-size: 1rem; text-align: left;
-  /* Einzeilig wie die Verweise daneben. Das Menue haengt absolut an einer schmalen
+  /* Einzeilig wie die Verweise daneben. Das Menü hängt absolut an einer schmalen
      Gruppe der Leiste und ist so breit wie sein breitester nicht umbrechender Eintrag;
      ohne diese Zeile brach der Schalter an jedem Leerzeichen um (gemessen). */
   white-space: var(--skr-submenu-wrap, nowrap);
-  /* So breit wie der Inhalt, mindestens wie das Menue: Das Menue bemass sich sonst ohne den
-     Pfeil, die laengste Gruppe ragte heraus und ihr Pfeil stand weiter rechts (gemessen). */
+  /* So breit wie der Inhalt, mindestens wie das Menü: Das Menü bemaß sich sonst ohne den
+     Pfeil, die längste Gruppe ragte heraus und ihr Pfeil stand weiter rechts (gemessen). */
   width: max-content; min-width: 100%;
 }
 .skr-header__grouptoggle--sub:hover { color: var(--skr-color-accent-text); background: var(--skr-color-bg-subtle); }
@@ -1084,11 +1196,11 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   top: 0; left: 100%; margin-top: -8px; margin-left: 2px;
 }
 /* Kein Platz nach rechts? Dann nach links. Die Klasse setzt das Skript beim
-   Oeffnen - CSS allein kann den Rand des Fensters nicht messen. */
+   Öffnen - CSS allein kann den Rand des Fensters nicht messen. */
 .skr-header__submenu--side.skr-header__submenu--flip {
   left: auto; right: 100%; margin-left: 0; margin-right: 2px;
 }
-/* Die Hover-Bruecke der ersten Ebene liegt OBEN; fuer das seitliche Menue muss sie
+/* Die Hover-Brücke der ersten Ebene liegt OBEN; für das seitliche Menü muss sie
    zur Seite - sonst reißt der Hover auf dem Weg nach rechts ab. */
 .skr-header__submenu--side::before {
   top: 0; bottom: 0; height: auto; left: -6px; right: auto; width: 8px;
@@ -1097,15 +1209,15 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   left: auto; right: -6px;
 }
 
-/* --- Kurze Menues: Dreiecke statt Scrollbalken ------------------------------
-   Ein Aufklappmenue zeigt hoechstens `nav.settings.scrollable.visible_items` Zeilen.
+/* --- Kurze Menüs: Dreiecke statt Scrollbalken ------------------------------
+   Ein Aufklappmenü zeigt höchstens `nav.settings.scrollable.visible_items` Zeilen.
    Hat es mehr – oder passt es nicht ins Fenster –, setzt das Skript `--scroll` und eine
-   Hoechsthoehe und stellt oben und unten je ein Dreieck dazu (initNavLayout in
-   client.js). Die Dreiecke stehen IM Fluss und kleben per `sticky` am Rand: So
+   Höchsthöhe und stellt oben und unten je ein Dreieck dazu (initNavLayout in
+   nav-menus.js). Die Dreiecke stehen IM Fluss und kleben per `sticky` am Rand: So
    nehmen sie Platz ein, statt Zeilen zu verdecken, und brauchen keinen Wrapper, der
-   die Kind-Selektoren der Menues (`__submenu > a`) braechen.
+   die Kind-Selektoren der Menüs (`__submenu > a`) brächen.
 
-   NUR AM SCHREIBTISCH: Im Burger ist das Menue ein Akkordeon in der Seite – dort
+   NUR AM SCHREIBTISCH: Im Burger ist das Menü ein Akkordeon in der Seite – dort
    scrollt die Seite selbst. */
 .skr-header__scroll { display: none; }
 @media (min-width: 601px) {
@@ -1130,9 +1242,9 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   .skr-header:not(.skr-header--compact) .skr-header__scroll[aria-disabled="true"] {
     color: var(--skr-color-ink-muted); opacity: 0.45;
   }
-  /* `overflow` schneidet die Hover-Bruecke des Menues (`::before`) ab. Fuer ein
-     scrollendes Menue der zweiten Ebene uebernimmt der Schalter darueber: Seine
-     Bruecke ueberspannt die Luecke von oben. */
+  /* `overflow` schneidet die Hover-Brücke des Menüs (`::before`) ab. Für ein
+     scrollendes Menü der zweiten Ebene übernimmt der Schalter darüber: Seine
+     Brücke überspannt die Lücke von oben. */
   .skr-header:not(.skr-header--compact) .skr-header__group--scrollt > .skr-header__grouptoggle { position: relative; }
   .skr-header:not(.skr-header--compact) .skr-header__group--scrollt > .skr-header__grouptoggle::after {
     content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
@@ -1143,11 +1255,11 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
    Zwischen Balken und Burger: Passt die TopNav nicht mehr in die Zeile des Balkens,
    rückt sie in eine eigene Zeile darunter – über die volle Breite des Inhalts, vor dem
    Titelband. Wortmarke, Rollen und Werkzeuge bleiben im Balken. Erst wenn sie auch dort
-   umbricht, gilt `--compact` (client.js misst beides).
+   umbricht, gilt `--compact` (navigation.js misst beides).
 
    Die Kopfzeile wird dabei höher. Ihre feste Höhe gilt nur noch für den Balken
-   (`--skr-header-bar-height`, von client.js aus `--topnav-height` gelesen); die
-   tatsächliche Höhe schreibt client.js in `--topnav-height` am Wurzelelement, damit
+   (`--skr-header-bar-height`, von navigation.js aus `--topnav-height` gelesen); die
+   tatsächliche Höhe schreibt navigation.js in `--topnav-height` am Wurzelelement, damit
    Sprungziele und die Seitenleiste der Anleitung ihr folgen. */
 .skr-header--stacked {
   height: auto;
@@ -1168,12 +1280,12 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 }
 
 /* --- Burger-Fassung ------------------------------------------------------- *
-   Gilt fuer schmale Viewports UND fuer `--compact`. Beide Zustaende erzeugen
-   dieselbe Oberflaeche: eine Spalte, jede Ebene ein Akkordeon, jede Ebene etwas
-   staerker abgesetzt. Die Media Query oben deckt den ersten Fall bereits ab; hier
-   steht, was zusaetzlich fuer `--compact` gilt und was BEIDE brauchen.          */
+   Gilt für schmale Viewports UND für `--compact`. Beide Zustände erzeugen
+   dieselbe Oberfläche: eine Spalte, jede Ebene ein Akkordeon, jede Ebene etwas
+   stärker abgesetzt. Die Media Query oben deckt den ersten Fall bereits ab; hier
+   steht, was zusätzlich für `--compact` gilt und was BEIDE brauchen.          */
 /* `flex: none` - ohne das schrumpft der Knopf im engen Kopf auf 25 px Breite bei
-   34 px Hoehe (gemessen bei 390 px Fensterbreite) und ist kein Quadrat mehr. */
+   34 px Höhe (gemessen bei 390 px Fensterbreite) und ist kein Quadrat mehr. */
 .skr-header--compact .skr-header__burger { display: inline-flex; flex: none; margin-left: var(--skr-space-3); }
 .skr-header--compact .skr-header__nav {
   display: none;
@@ -1190,8 +1302,8 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 .skr-header--compact .skr-header__nav[data-open] { display: flex; }
 .skr-header--compact .skr-header__tools { margin-left: auto; }
 
-/* Am SCHREIBTISCH muss das aufgeklappte Menue nicht die volle Breite nehmen -
-   eine Spalte, die ueber 1200 px laeuft, liest sich schlecht. Auf dem Handy nimmt
+/* Am SCHREIBTISCH muss das aufgeklappte Menü nicht die volle Breite nehmen -
+   eine Spalte, die über 1200 px läuft, liest sich schlecht. Auf dem Handy nimmt
    es sie, weil es dort nichts Schmaleres gibt. */
 @media (min-width: 601px) {
   /* UNTER DEM BURGER, nicht am rechten Rand. Solange der Knopf rechts sass, war
@@ -1207,45 +1319,45 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   }
 }
 
-/* Die Akkordeon-Regeln fuer BEIDE Faelle. Der Block der Media Query oben bleibt
-   stehen; dies hier ergaenzt ihn um `--compact`. */
+/* Die Akkordeon-Regeln für BEIDE Fälle. Der Block der Media Query oben bleibt
+   stehen; dies hier ergänzt ihn um `--compact`. */
 .skr-header--compact .skr-header__group { width: 100%; }
 .skr-header--compact .skr-header__grouptoggle { width: 100%; justify-content: space-between; }
 .skr-header--compact .skr-header__submenu {
   position: static; min-width: 0; margin: 6px 0 0;
-  /* NUR WAAGERECHT. Senkrecht faehrt der Abstand mit der Bewegung; eine
+  /* NUR WAAGERECHT. Senkrecht fährt der Abstand mit der Bewegung; eine
      Kurzform hier setzte ihn wieder auf 6px, und die geschlossene Zeile
-     behielt 12px Hoehe statt null (gemessen). */
+     behielt 12px Höhe statt null (gemessen). */
   padding-left: 12px; padding-right: 0;
   border: 0; border-radius: 0; box-shadow: none;
-  /* JEDE EBENE ETWAS STAERKER ABGESETZT - so ist ohne Einrueckung allein
-     erkennbar, dass man in einem Untermenue steht. */
+  /* JEDE EBENE ETWAS STAERKER ABGESETZT - so ist ohne Einrückung allein
+     erkennbar, dass man in einem Untermenü steht. */
   background: color-mix(in srgb, var(--skr-color-ink) 5%, transparent);
   border-left: 2px solid var(--skr-border-soft);
 }
 
-/* --- Im Burger: die Hoehe traegt die Bewegung ---------------------------- *
+/* --- Im Burger: die Höhe trägt die Bewegung ---------------------------- *
    Hier klappt nichts auf, hier WAECHST etwas - und man muss sehen, dass das eine
-   Menue zugeht, waehrend das andere aufgeht.
+   Menü zugeht, während das andere aufgeht.
 
    GEMACHT MIT DER GITTERZEILE, nicht mit `max-height`. Der erste Versuch stand
-   auf `max-height: 150vh` fuer offen und 0 fuer zu: Beim Zuklappen faellt der
-   Wert dann erst durch 150 Bildschirmhoehen, bevor er die echte Hoehe
+   auf `max-height: 150vh` für offen und 0 für zu: Beim Zuklappen fällt der
+   Wert dann erst durch 150 Bildschirmhöhen, bevor er die echte Höhe
    unterschreitet - sichtbar wird nur das letzte Zehntel, und das sieht aus wie
    ein Sprung (gemessen: nach 80 ms bereits geschlossen). `0fr` -> `1fr` rechnet
-   mit der WIRKLICHEN Hoehe und braucht dafuer kein zusaetzliches Element.
+   mit der WIRKLICHEN Höhe und braucht dafür kein zusätzliches Element.
 
-   Das Klappfeld bekommt eine Hoehengrenze und scrollt - sonst raegte ein tiefes
-   Menue auf dem Handy unter den Bildschirmrand.
+   Das Klappfeld bekommt eine Höhengrenze und scrollt - sonst ragte ein tiefes
+   Menü auf dem Handy unter den Bildschirmrand.
 
-   `visibility` schaltet verzoegert: erst nach der Bewegung unsichtbar, beim
-   Oeffnen sofort. So ist nichts mit der Tastatur erreichbar, was zu ist.       */
+   `visibility` schaltet verzögert: erst nach der Bewegung unsichtbar, beim
+   Öffnen sofort. So ist nichts mit der Tastatur erreichbar, was zu ist.       */
 .skr-header--compact .skr-header__nav {
   max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain;
 }
 .skr-header--compact .skr-header__nav .skr-header__group {
-  display: grid; /* `minmax(0, …)` ist noetig: `0fr` allein ist die Kurzform fuer
-     `minmax(auto, 0fr)`, und das `auto` haelt die Zeile auf der Mindesthoehe des
+  display: grid; /* `minmax(0, …)` ist nötig: `0fr` allein ist die Kurzform für
+     `minmax(auto, 0fr)`, und das `auto` hält die Zeile auf der Mindesthöhe des
      Inhalts - gemessen blieben 12px Innenabstand stehen statt null. */
   grid-template-rows: auto minmax(0, 0fr);
   transition: grid-template-rows 220ms ease;
@@ -1273,14 +1385,14 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 }
 
 @media (max-width: 600px) {
-  /* Ebene 3 faehrt hier NICHT zur Seite aus - sie klappt auf wie Ebene 2. */
+  /* Ebene 3 fährt hier NICHT zur Seite aus - sie klappt auf wie Ebene 2. */
   .skr-header__submenu--side {
     top: auto; left: auto; right: auto; margin: 6px 0 0; margin-left: 0;
   }
   .skr-header__submenu--side::before { display: none; }
   /* KEIN `display: block` - die Gruppe ist hier ein Gitter (siehe Bewegung
      weiter oben). Mit `block` kollabierte die Zeile nicht, und ein geschlossenes
-     Untermenue belegte weiter seinen Platz: gemessen 180px unsichtbarer Raum. */
+     Untermenü belegte weiter seinen Platz: gemessen 180px unsichtbarer Raum. */
   .skr-header__group--sub { width: 100%; }
   .skr-header__grouptoggle--sub { width: 100%; padding: 8px 0; white-space: normal; }
   .skr-header__caret--side { transform: rotate(90deg); }
@@ -1306,20 +1418,20 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 
 /* Ohne JavaScript bleibt die Messung aus; die Anzahl-Regel greift trotzdem, weil
    sie aus der Vorlage kommt. Der Burger selbst braucht JavaScript - deshalb steht die
-   Leiste ohne Skript in ihrer gewoehnlichen Form, auch wenn sie umbricht. Ein
-   Menue, das sich nicht oeffnen laesst, waere schlechter als ein Umbruch. */
+   Leiste ohne Skript in ihrer gewöhnlichen Form, auch wenn sie umbricht. Ein
+   Menü, das sich nicht öffnen lässt, wäre schlechter als ein Umbruch. */
 
 /* --- Bewegung beim Auf- und Zuklappen ------------------------------------ *
-   WARUM UEBERHAUPT: Im Burger sprang ein Menue auf und ein anderes zu, im selben
+   WARUM UEBERHAUPT: Im Burger sprang ein Menü auf und ein anderes zu, im selben
    Bild. Gemeldet als „ich erkenne nicht, dass das eine zuklappt und das andere
    aufgeht" - und genau das leistet eine kurze Bewegung: Sie zeigt, WAS sich
-   veraendert hat, nicht nur DASS etwas anders ist.
+   verändert hat, nicht nur DASS etwas anders ist.
 
    Die globale Regel in base.css setzt bei `prefers-reduced-motion` jede Dauer auf
    0,01ms. Hier steht deshalb keine eigene Ausnahme - sie gilt schon.            */
 
-/* Der Pfeil dreht sich. Das allein traegt schon viel: Er sagt den Zustand an,
-   auch wenn das Menue selbst gerade ausserhalb des Blickfelds aufgeht. */
+/* Der Pfeil dreht sich. Das allein trägt schon viel: Er sagt den Zustand an,
+   auch wenn das Menü selbst gerade außerhalb des Blickfelds aufgeht. */
 .skr-header__caret {
   transition: transform var(--skr-transition, 160ms ease);
 }
@@ -1327,9 +1439,9 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 
 /* --- Am Schreibtisch: kurz einblenden und heranrutschen ------------------- */
 /* `display` ist nicht animierbar - `allow-discrete` schaltet es am ENDE der
-   Rueckblende und am ANFANG der Einblende. `@starting-style` liefert den Wert,
-   von dem aus eingeblendet wird; ohne ihn beginnt der Uebergang beim Zielwert
-   und man sieht nichts. Kann eine Engine beides nicht, erscheint das Menue
+   Rückblende und am ANFANG der Einblende. `@starting-style` liefert den Wert,
+   von dem aus eingeblendet wird; ohne ihn beginnt der Übergang beim Zielwert
+   und man sieht nichts. Kann eine Engine beides nicht, erscheint das Menü
    schlicht sofort - der alte Zustand. */
 .skr-header__submenu {
   opacity: 0; transform: translateY(-4px);
@@ -1344,7 +1456,7 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   .skr-header__group:focus-within > .skr-header__submenu,
   .skr-header__submenu[data-open] { opacity: 0; transform: translateY(-4px); }
 }
-/* Das seitliche Menue kommt von der Seite, nicht von oben - aus der Richtung,
+/* Das seitliche Menü kommt von der Seite, nicht von oben - aus der Richtung,
    in die es auch aufgeht. */
 .skr-header__submenu--side { transform: translateX(-4px); }
 .skr-header__submenu--side.skr-header__submenu--flip { transform: translateX(4px); }
@@ -1369,12 +1481,12 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 }
 .skr-footer a { color: #fff; }
 /* MINDESTENS 24 PIXEL HOCH (WCAG 2.5.8): Die Verweise im Fußbereich stehen als
-   Liste untereinander, getrennt nur durch `<br>` - bei 16 Pixel Zeilenhoehe ist
+   Liste untereinander, getrennt nur durch `<br>` - bei 16 Pixel Zeilenhöhe ist
    jeder Treffer ein Streifen, den man auf einem Telefon kaum sicher trifft. Die
-   Schrift bleibt gleich groß; groesser wird nur die anklickbare Flaeche, und
-   die Zeilen ruecken so weit auseinander, dass sich die Flaechen nicht
-   ueberlappen. Die Zeile mit Impressum und Datenschutz ist davon ausgenommen:
-   Dort stehen die Verweise IM Satz, und dafuer kennt das Kriterium eine
+   Schrift bleibt gleich groß; größer wird nur die anklickbare Fläche, und
+   die Zeilen rücken so weit auseinander, dass sich die Flächen nicht
+   überlappen. Die Zeile mit Impressum und Datenschutz ist davon ausgenommen:
+   Dort stehen die Verweise IM Satz, und dafür kennt das Kriterium eine
    Ausnahme. */
 .skr-footer__grid p { line-height: 2; }
 .skr-footer__grid p a {
@@ -1388,11 +1500,13 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 .skr-footer__links a { display: inline-block; min-height: 24px; padding-block: 4px; }
 .skr-footer a:hover { color: var(--skr-color-accent); }
 .skr-footer__legal { margin-top: var(--skr-space-6); text-align: center; color: rgba(255, 255, 255, 0.7); }
+/* Impressum, Datenschutz, Hoster stehen im Text der Zeile – unterstrichen, nicht nur in anderer Farbe. */
+.skr-footer__legal a { text-decoration: underline; }
 
 /* --- Aufklappbarer Abschnitt (`skr-fold`) --------------------------
-   Ein Abschnitt, der sich an seiner Stelle auf- und zuklappen laesst – im Gegensatz
-   zu `skr-reveal`, das seinen Inhalt als Panel ueber die Seite legt. Hier
-   bleibt alles im Fluss, nur die Hoehe aendert sich.
+   Ein Abschnitt, der sich an seiner Stelle auf- und zuklappen lässt – im Gegensatz
+   zu `skr-reveal`, das seinen Inhalt als Panel über die Seite legt. Hier
+   bleibt alles im Fluss, nur die Höhe ändert sich.
 
    Baut auf `<details>`/`<summary>`: Auf- und Zuklappen, Tastaturbedienung und die
    ARIA-Semantik bringt der Browser mit – ohne eine Zeile JavaScript. Das Dreieck
@@ -1419,74 +1533,121 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 /* Der Inhalt bekommt Abstand zum Titel – im Fluss, nicht als Panel. */
 .skr-fold[open] > .skr-fold__body { margin-top: 1rem; }
 
+/* --- Angeordnete Panels (`skr-arranged`, `skr-guide-panels`) ------------------
+   Ein Layout ordnet die Panels eines Einschubs an (`arrange`, ADR-0337) – die Anleitung die
+   über sie und die der Kontrolle (`skr-guide-panels`), eine Extension ihre eigenen
+   (`skr-arranged`, wahlweise mit dem Inhalt der Seite als letztem Panel). Die Hülle trägt
+   `data-skr-arrangement`, jedes Element ist ein `<details>` des passenden Bausteins
+   (`skr-tabs__panel`, `skr-reveal`, `skr-fold`). Verhalten und Grundform kommen von den
+   Bausteinen; hier nur, was die Hülle braucht. Unter stack gibt es keine Hülle. */
+
+/* Der Rhythmus im Element: Der Inhalt eines `skr-fold` und einer `skr-reveal` ohne
+   Skript steht direkt im `<details>`, nicht in einem Fluss-Container (guide.css).
+   `:where` hält die Spezifität bei 0-1-0 – die eigenen Abstände der Bausteine (etwa
+   das Panel der Reiter, die Mitte des Overlays) gewinnen. */
+:is(.skr-guide-panels, .skr-arranged) :where(details, .skr-guide-done) > * + * {
+  margin-top: var(--skr-rhythm-block);
+}
+
+/* reveal: Die Auslöser stehen in einer Zeile und brechen bei Bedarf um. Ohne Skript
+   klappt ein geöffnetes Element an Ort und Stelle auf (kein Overlay) – es nimmt dann
+   die ganze Zeile. */
+:is(.skr-guide-panels, .skr-arranged)[data-skr-arrangement="reveal"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--skr-space-2) var(--skr-space-6);
+}
+:is(.skr-guide-panels, .skr-arranged)[data-skr-arrangement="reveal"] > .skr-reveal { margin: 0; }
+:is(.skr-guide-panels, .skr-arranged)[data-skr-arrangement="reveal"] > .skr-reveal[open]:not(:has(> .skr-reveal__body)) {
+  flex-basis: 100%;
+}
+
+/* fold und accordion: eine Linie je Element, wie das Akkordeon der Reiter ohne Skript –
+   die Klappzeilen stehen im Text und lesen sich als Liste von Abschnitten. Unter accordion
+   tragen alle Elemente denselben `name`: Der Browser hält höchstens eines offen. */
+:is(.skr-guide-panels, .skr-arranged):is([data-skr-arrangement="fold"], [data-skr-arrangement="accordion"]) > .skr-fold {
+  border-top: 1px solid var(--skr-color-border);
+}
+:is(.skr-guide-panels, .skr-arranged):is([data-skr-arrangement="fold"], [data-skr-arrangement="accordion"]) > .skr-fold:last-child {
+  border-bottom: 1px solid var(--skr-color-border);
+}
+:is(.skr-guide-panels, .skr-arranged):is([data-skr-arrangement="fold"], [data-skr-arrangement="accordion"]) > .skr-fold > summary {
+  padding: var(--skr-space-3) 0;
+  font-weight: var(--skr-fw-bold, 600);
+}
+:is(.skr-guide-panels, .skr-arranged):is([data-skr-arrangement="fold"], [data-skr-arrangement="accordion"]) > .skr-fold[open] {
+  padding-bottom: var(--skr-space-4);
+}
+
 /* --- Feldtabelle (`skr-fieldtable`) --------------------------------
-   Eine Tabelle, deren erste Spalte NAMEN traegt – YAML-Schluessel, Optionen,
+   Eine Tabelle, deren erste Spalte NAMEN trägt – YAML-Schlüssel, Optionen,
    Feldpfade. Solche Namen darf man nicht umbrechen: `sidebar.toc.open_threshold`
-   ueber drei Zeilen verteilt liest sich nicht mehr als ein Name, und wer sie
-   abtippt, uebernimmt den Umbruch mit.
+   über drei Zeilen verteilt liest sich nicht mehr als ein Name, und wer sie
+   abtippt, übernimmt den Umbruch mit.
 
    Die erste Spalte bekommt deshalb `nowrap` und damit so viel Breite, wie ihr
-   laengster Name braucht; der Rest teilt sich, was uebrig bleibt. Damit das
-   aufgeht, muss die Bedeutungsspalte KURZ gehalten werden – mehr Erklaerung
-   gehoert in eine Info-Schaltflaeche (`skr-reveal--info`).
+   längster Name braucht; der Rest teilt sich, was übrig bleibt. Damit das
+   aufgeht, muss die Bedeutungsspalte KURZ gehalten werden – mehr Erklärung
+   gehört in eine Info-Schaltfläche (`skr-reveal--info`).
 
    Die globale Tabellenregel bricht lange Namen notfalls mitten im Wort
-   (`overflow-wrap`); hier wird sie fuer die erste Spalte zurueckgenommen. */
+   (`overflow-wrap`); hier wird sie für die erste Spalte zurückgenommen. */
 .skr-fieldtable th:first-child,
 .skr-fieldtable td:first-child {
   white-space: nowrap;
-  width: 1%;                 /* so schmal wie moeglich – `nowrap` setzt die Untergrenze */
+  width: 1%;                 /* so schmal wie möglich – `nowrap` setzt die Untergrenze */
 }
 .skr-fieldtable td:first-child code { overflow-wrap: normal; }
 /* AUCH IN DEN UEBRIGEN SPALTEN bricht ein Bezeichner nicht in sich um: `"auto"` oder
-   `skr.supportedLanguages` in Stuecken liest sich nicht mehr als EIN Name, und
-   wer ihn abtippt, uebernimmt den Umbruch. Zwischen zwei Code-Stuecken bricht die Zeile
+   `skr.supportedLanguages` in Stücken liest sich nicht mehr als EIN Name, und
+   wer ihn abtippt, übernimmt den Umbruch. Zwischen zwei Code-Stücken bricht die Zeile
    weiter an Leerzeichen. Reicht der Platz nicht, scrollt die Tabelle in ihrem eigenen
    Bereich (`skr-tablescroll`), nie die Seite. */
 .skr-fieldtable td code { overflow-wrap: normal; white-space: nowrap; }
 /* `--wrap`: Die erste Spalte darf umbrechen – aber nur an Leerzeichen, nie im Namen.
-   Fuer Tabellen, deren erste Zelle NEBEN dem Namen noch etwas traegt (einen Alias
-   etwa). Ohne das stuende die Spalte so breit wie Name PLUS Zusatz, und der Rest der
-   Zeile muesste sich den Rest teilen. `overflow-wrap: normal` oben gilt weiter, die
+   Für Tabellen, deren erste Zelle NEBEN dem Namen noch etwas trägt (einen Alias
+   etwa). Ohne das stünde die Spalte so breit wie Name PLUS Zusatz, und der Rest der
+   Zeile müsste sich den Rest teilen. `overflow-wrap: normal` oben gilt weiter, die
    Namen selbst bleiben also ganz. */
 .skr-fieldtable--wrap td:first-child { white-space: normal; }
 .skr-fieldtable th,
 .skr-fieldtable td { vertical-align: top; }
-/* Die Info-Schaltflaeche sitzt am Ende des Textes, nicht in einer eigenen Spalte:
-   eine Spalte mehr waere genau die Breite, die hier fehlt. */
+/* Die Info-Schaltfläche sitzt am Ende des Textes, nicht in einer eigenen Spalte:
+   eine Spalte mehr wäre genau die Breite, die hier fehlt. */
 .skr-fieldtable .skr-reveal--info { margin-left: 6px; }
 /* Spalte „Layouts“: die Layouts als ihre Symbole – dieselben wie in der Navigation.
    Ausgeschriebene Layoutnamen brauchten dort mehr Platz als die Bedeutung; der Name
    steht im `title` (Tooltip) und im `alt` (Screenreader), geht also nicht verloren. */
 /* `__nowrap`: eine Spalte, die NICHT umbrechen darf - etwa eine Werteliste wie
-   `frame` / `source` samt Info-Schaltflaeche. Umgebrochen liest sie sich wie zwei
+   `frame` / `source` samt Info-Schaltfläche. Umgebrochen liest sie sich wie zwei
    Angaben statt einer. Die Tabelle steht im Scrollbereich, die Seite bleibt also
    auch bei 320 Pixeln ohne waagerechtes Scrollen. */
 .skr-fieldtable__nowrap { white-space: nowrap; }
 /* ABER NICHT IM AUFKLAPP-PANEL. Es steht `position: fixed`, bleibt im DOM aber ein
-   Nachfahre der Zelle und erbt deren `nowrap` - der Erklaertext lief dann in einer
-   einzigen Zeile aus dem Panel heraus und war zur Haelfte nicht zu lesen. */
+   Nachfahre der Zelle und erbt deren `nowrap` - der Erklärtext lief dann in einer
+   einzigen Zeile aus dem Panel heraus und war zur Hälfte nicht zu lesen. */
 .skr-fieldtable__nowrap .skr-reveal__body { white-space: normal; }
 .skr-fieldtable__layouts {
   white-space: nowrap;
-  width: 1%;                 /* so schmal wie moeglich – `nowrap` setzt die Untergrenze:
+  width: 1%;                 /* so schmal wie möglich – `nowrap` setzt die Untergrenze:
                                 die Spalte wird so breit wie ihre breiteste Zelle und
                                 nimmt der Bedeutungsspalte keinen Platz weg. */
 }
 .skr-fieldtable__layouts .skr-linkicon { margin-right: .2em; }
 .skr-fieldtable__layouts .skr-linkicon:last-child { margin-right: 0; }
 
-/* --- Waagerechter Scrollbereich fuer eine Tabelle (`skr-tablescroll`) ---
+/* --- Waagerechter Scrollbereich für eine Tabelle (`skr-tablescroll`) ---
    Letzte Rettung, wenn die Mindestbreiten aller Spalten zusammen breiter sind als
    die Spalte, in der die Tabelle steht: Dann schiebt der Browser Inhalte, die nicht
-   schrumpfen koennen – Bilder etwa –, ueber die Zellgrenze, und die Tabelle sieht
+   schrumpfen können – Bilder etwa –, über die Zellgrenze, und die Tabelle sieht
    kaputt aus. Mit einem eigenen Scrollbereich bleibt sie ganz, und nur SIE scrollt;
    die Seite selbst bekommt niemals einen waagerechten Balken. */
 .skr-tablescroll { overflow-x: auto; }
 .skr-tablescroll > table { margin: 0; }
 /* Seit `initScrollAreas()` den Rahmen selbst setzt, liegt JEDE Tabelle darin.
    Auf Papier gibt es kein Scrollen: Dort muss der Rahmen aufgehen, sonst schneidet
-   der Druck die rechten Spalten ab. Der Tastatur-Haltepunkt entfaellt dort ebenso. */
+   der Druck die rechten Spalten ab. Der Tastatur-Haltepunkt entfällt dort ebenso. */
 @media print {
   .skr-tablescroll { overflow-x: visible; }
 }
@@ -1588,30 +1749,30 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
    TABS – ein langer Leitfaden in schaltbaren Abschnitten
    ---------------------------------------------------------------------------
    GRUNDLAGE IST `<details name="…">`, nicht ein Klick-Handler. Der Browser
-   schaltet damit von sich aus exklusiv: Oeffnet man eines, schließen die
+   schaltet damit von sich aus exklusiv: Öffnet man eines, schließen die
    anderen. Ohne JavaScript ist es ein Akkordeon, in dem jeder Inhalt erreichbar
    bleibt - dieselbe Zusage wie beim Reveal-Baustein.
 
-   `client.js` ERGAENZT den Tab-Streifen: Es baut aus den `<summary>` eine
+   `tabs.js` ERGAENZT den Tab-Streifen: Es baut aus den `<summary>` eine
    Leiste und blendet die Zusammenfassungen aus. Fehlt das Skript, sieht man das
    Akkordeon; es fehlt nichts.
 
    WARUM NICHT REIN MIT CSS: Ein echter Tab-Streifen braucht die Beschriftungen
    getrennt von den Inhalten - eine Leiste oben, darunter eine gemeinsame
-   Flaeche. In `<details>` steckt jede Beschriftung in ihrem eigenen Element.
-   `display: contents` am `<details>` wuerde sie herausloesen, zerlegt aber in
+   Fläche. In `<details>` steckt jede Beschriftung in ihrem eigenen Element.
+   `display: contents` am `<details>` würde sie herauslösen, zerlegt aber in
    mehreren Browsern die Auf-/Zu-Mechanik selbst.
    =========================================================================== */
 
 /* OBEN MEHR LUFT ALS UNTEN. Die Reiterleiste ist ein Bedienelement, kein
-   Absatz - sie braucht sichtbaren Abstand zu dem, was ueber ihr steht, sonst
+   Absatz - sie braucht sichtbaren Abstand zu dem, was über ihr steht, sonst
    liest sie sich als Fortsetzung des vorigen Textes. */
 /* DER KLASSENNAME STEHT ZWEIMAL, mit Absicht. Der Flussrhythmus
-   `.skr-guide-main > * + *` in guide.css hat DIESELBE Spezifitaet wie
-   ein einfacher Klassenselektor (0-1-0) - und guide.css laedt spaeter als diese
-   Datei. Bei Gleichstand gewinnt das Spaetere, der eigene Abstand kaeme also nie
-   an. Die Dopplung hebt auf 0-2-0 und entscheidet die Sache unabhaengig von der
-   Ladereihenfolge. Nicht wegraeumen. */
+   `.skr-guide-main > * + *` in guide.css hat DIESELBE Spezifität wie
+   ein einfacher Klassenselektor (0-1-0) - und guide.css lädt später als diese
+   Datei. Bei Gleichstand gewinnt das Spätere, der eigene Abstand käme also nie
+   an. Die Dopplung hebt auf 0-2-0 und entscheidet die Sache unabhängig von der
+   Ladereihenfolge. Nicht wegräumen. */
 .skr-tabs.skr-tabs {
   margin: var(--skr-space-12, 3rem) 0 var(--skr-space-6, 1.5rem);
 }
@@ -1638,32 +1799,32 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 
 /* --- Mit JavaScript: Tab-Streifen ----------------------------------------- */
 /* Die Klasse setzt das Skript, erst wenn die Leiste steht. Ohne sie greift
-   nichts hiervon - die Seite faellt also nicht in einen halben Zustand. */
+   nichts hiervon - die Seite fällt also nicht in einen halben Zustand. */
 .skr-tabs--enhanced > .skr-tabs__panel { border: 0; }
 .skr-tabs--enhanced > .skr-tabs__panel > summary { display: none; }
 
 /* EIN RAHMEN UM DAS GANZE, KEINE FLAECHEN DARIN. Der Kasten mit seinem Schatten
    fasst Leiste und Inhalt zu einem Bedienelement zusammen; deshalb braucht
-   drinnen nichts mehr eine eigene Fuellung, um zusammenzugehoeren. Nur die
+   drinnen nichts mehr eine eigene Füllung, um zusammenzugehören. Nur die
    --enhanced-Fassung bekommt ihn: Das Akkordeon ohne JavaScript ist eine Liste
    und soll auch wie eine aussehen. */
 .skr-tabs--enhanced {
   border: 1px solid var(--skr-color-border);
   border-radius: var(--skr-radius-lg, 6px);
-  /* Zwei Lagen: die enge aus dem Token fuer die Kante, eine weiche darunter fuer
+  /* Zwei Lagen: die enge aus dem Token für die Kante, eine weiche darunter für
      die Tiefe. Beide in neutralem Grau und NICHT aus einer Textfarbe gemischt -
      im dunklen Schema kippt die ins Helle, und ein heller Schatten ist ein
      Leuchten. */
   box-shadow: var(--skr-shadow-1), 0 6px 18px rgba(26, 38, 39, 0.07);
 }
 
-/* DIE LEISTE BRICHT NIE UM, SIE ROLLT. Mit `flex-wrap: wrap` legten sich fuenf
+/* DIE LEISTE BRICHT NIE UM, SIE ROLLT. Mit `flex-wrap: wrap` legten sich fünf
    Beschriftungen in einer Inhaltsspalte untereinander - und ein umgebrochener
-   Reiterstreifen ohne Flaeche sieht aus wie eine Liste von Titeln. Genau so wurde
+   Reiterstreifen ohne Fläche sieht aus wie eine Liste von Titeln. Genau so wurde
    er gemeldet. Rollen ist die einzige Form, die bei jeder Breite ein Streifen
    bleibt. */
 /* Waagerecht oben. Sie ROLLT, statt umzubrechen: Mit `flex-wrap: wrap` legten
-   sich fuenf Beschriftungen in einer Inhaltsspalte untereinander, und das las
+   sich fünf Beschriftungen in einer Inhaltsspalte untereinander, und das las
    sich als Liste von Titeln statt als Bedienelement. */
 .skr-tabs__bar {
   display: flex; flex-wrap: nowrap; gap: 0;
@@ -1675,28 +1836,42 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   border-bottom: 1px solid var(--skr-color-border);
 }
 
-/* --- Zu schmal fuer alle Reiter: nur der gewaehlte, Rest hinter dem Burger ---
-   AB WANN, ENTSCHEIDET DIE MESSUNG, NICHT EINE PIXELGRENZE. Wie viel Platz die
-   Leiste braucht, haengt an Anzahl UND Laenge der Beschriftungen - eine feste
-   Breakpoint-Zahl waere bei zwei kurzen Reitern zu frueh und bei sechs langen zu
-   spaet. Das Skript vergleicht deshalb die natuerliche Breite mit der
-   verfuegbaren und setzt `--compact`.
+/* --- Zu schmal für alle Reiter: Pfeile an der rollenden Leiste ------------
+   ALLE REITER BLEIBEN SICHTBAR. Welche es gibt und wie viele, ist der
+   Überblick, den ein Reiterstreifen geben soll. Nur wird eine waagerechte
+   Rollleiste in einem Kasten leicht übersehen - deshalb Pfeile links und
+   rechts, solange in ihre Richtung etwas verdeckt ist. Ob, sagt das Skript am
+   Attribut `hidden`; gemessen an der Leiste, nicht an der Fensterbreite.
+   Solange sie überläuft (`--overflow`), halten BEIDE Pfeile ihren Platz und
+   der ohne Richtung ist nur unsichtbar - sonst änderte das Rollen an ein Ende
+   die Breite der Leiste und schöbe ihren Inhalt mit.
 
-   WARUM NICHT WEITER ROLLEN: Die Leiste rollt (siehe oben) und bleibt damit bei
-   jeder Breite ein Streifen. Nur sieht man bei 320px vom dritten Reiter nichts
-   mehr und ahnt auch nicht, dass es ihn gibt - eine waagerechte Rollleiste in
-   einem Kasten wird uebersehen. Sichtbar bleibt deshalb der GEWAEHLTE; dass es
-   weitere gibt, sagt der Burger.
-
-   DER BURGER STEHT NEBEN DER LEISTE, NICHT DARIN. `role="tablist"` erwartet
-   `role="tab"` als Kinder; ein Knopf dazwischen ist ein Verstoss, den axe meldet
-   (`aria-required-children`). Deshalb der Rahmen `__nav` um beide - und die
-   trennende Linie wandert an ihn, damit sie ueber die ganze Breite laeuft. */
+   PFEILE UND BURGER STEHEN NEBEN DER LEISTE, NICHT DARIN. `role="tablist"`
+   erwartet `role="tab"` als Kinder; ein Knopf dazwischen ist ein Verstoß, den
+   axe meldet (`aria-required-children`). Deshalb der Rahmen `__nav` um alle -
+   und die trennende Linie wandert an ihn, damit sie über die ganze Breite
+   läuft. */
 .skr-tabs__nav {
   display: flex; align-items: stretch;
   border-bottom: 1px solid var(--skr-color-border);
 }
 .skr-tabs__nav > .skr-tabs__bar { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+
+.skr-tabs__scroll { display: none; }
+.skr-tabs--overflow .skr-tabs__scroll {
+  display: inline-flex; flex: none;
+  align-self: center;
+  margin: 0 var(--skr-space-1, 0.25rem);
+}
+.skr-tabs--overflow .skr-tabs__scroll[hidden] { visibility: hidden; }
+
+/* --- Variante `--menu`: nur der gewählte, Rest hinter dem Burger ----------
+   Für Leisten, die lieber einen Reiter ganz zeigen als viele angeschnitten.
+   AB WANN, ENTSCHEIDET DIE MESSUNG, NICHT EINE PIXELGRENZE. Wie viel Platz die
+   Leiste braucht, hängt an Anzahl UND Länge der Beschriftungen - eine feste
+   Breakpoint-Zahl wäre bei zwei kurzen Reitern zu früh und bei sechs langen zu
+   spät. Das Skript vergleicht deshalb die natürliche Breite mit der
+   verfügbaren und setzt `--compact`. */
 
 /* Ausserhalb von `--compact` gibt es ihn nicht - kein Knopf, der nichts tut. */
 .skr-tabs__more { display: none; }
@@ -1705,21 +1880,21 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   align-self: center;
   /* RECHTS, UND ZWAR IN BEIDEN ZUSTAENDEN. Zugeklappt schiebt ihn die Leiste
      (`flex: 1 1 auto`) von selbst dorthin. Aufgeklappt wandert die Leiste in die
-     zweite Zeile (`order: 2`), und er stuende allein links - also dort, wo er
+     zweite Zeile (`order: 2`), und er stünde allein links - also dort, wo er
      gerade NICHT war. Ein Knopf, der beim Druck seinen Platz wechselt, verliert
-     den Finger, der ihn gedrueckt hat. `margin-left: auto` haelt ihn fest. */
+     den Finger, der ihn gedrückt hat. `margin-left: auto` hält ihn fest. */
   margin: 0 var(--skr-space-2, 0.5rem) 0 auto;
 }
 
-/* ZUGEKLAPPT: nur der gewaehlte Reiter. Die uebrigen sind `display: none` und
-   damit auch fuer Hilfstechnik weg - genau wie bei einer Hauptnavigation hinter
-   dem Burger. Erreichbar bleiben sie ueber den Knopf, der sie einblendet. */
+/* ZUGEKLAPPT: nur der gewählte Reiter. Die übrigen sind `display: none` und
+   damit auch für Hilfstechnik weg - genau wie bei einer Hauptnavigation hinter
+   dem Burger. Erreichbar bleiben sie über den Knopf, der sie einblendet. */
 .skr-tabs--compact .skr-tabs__bar { overflow-x: hidden; }
 .skr-tabs--compact .skr-tabs__tab[aria-selected="false"] { display: none; }
 
 /* AUFGEKLAPPT: alle untereinander. Bei dieser Breite ist eine Spalte die einzige
-   Form, in der fuenf Beschriftungen lesbar nebeneinander stehen - waagerecht
-   waeren sie wieder eine Rollleiste, und dann haette der Burger nichts gebracht. */
+   Form, in der fünf Beschriftungen lesbar nebeneinander stehen - waagerecht
+   wären sie wieder eine Rollleiste, und dann hätte der Burger nichts gebracht. */
 .skr-tabs--compact.skr-tabs--menu-open .skr-tabs__nav {
   flex-wrap: wrap;
 }
@@ -1730,8 +1905,8 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 .skr-tabs--compact.skr-tabs--menu-open .skr-tabs__tab[aria-selected="false"] {
   display: block;
 }
-/* In der Spalte trennt die Wahl kein Unterstrich mehr - er liefe ueber die
-   ganze Zeile und saehe aus wie eine Trennlinie. Ein Balken am Anfang der Zeile
+/* In der Spalte trennt die Wahl kein Unterstrich mehr - er liefe über die
+   ganze Zeile und sähe aus wie eine Trennlinie. Ein Balken am Anfang der Zeile
    zeigt dasselbe, ohne sich als Trenner zu lesen. */
 .skr-tabs--compact.skr-tabs--menu-open .skr-tabs__tab {
   text-align: left; border-bottom: 0;
@@ -1744,7 +1919,7 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 /* DIE WAHL ZEIGT EIN UNTERSTRICH, KEINE FLAECHE. Die Akzentfarbe steckt in
    Linie und Schrift - alles aus Tokens, damit es mit dem Farbschema kippt und
    bei einer anderen Schulungsfarbe richtig bleibt. Die durchsichtige Linie am
-   nicht gewaehlten Reiter ist kein Rest: Sie haelt den Platz, sonst ruecken
+   nicht gewählten Reiter ist kein Rest: Sie hält den Platz, sonst rücken
    beim Umschalten alle Beschriftungen um drei Pixel. */
 .skr-tabs__tab {
   appearance: none; cursor: pointer; position: relative;
@@ -1783,23 +1958,23 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 /* DAS UNSICHTBARE `summary` ZAEHLT TROTZDEM ALS GESCHWISTER. Im Reiterstreifen
    ist es `display: none`; die Eulenregel des Rhythmus sieht es dennoch und gibt
    dem ersten sichtbaren Element einen Blockabstand - der zum Innenabstand des
-   Panels hinzukaeme. Gemessen: 24 px Padding plus 25,6 px Marge ueber dem ersten
+   Panels hinzukäme. Gemessen: 24 px Padding plus 25,6 px Marge über dem ersten
    Absatz. Im Akkordeon-Zustand (ohne `--enhanced`) ist das `summary` sichtbar,
-   und dort gehoert der Abstand hin; deshalb greift diese Regel nur hier. */
+   und dort gehört der Abstand hin; deshalb greift diese Regel nur hier. */
 .skr-tabs--enhanced > .skr-tabs__panel > summary + * { margin-top: 0; }
 
 /* --- Reiter links statt oben (`--side`) ----------------------------------- *
-   WOFUER: Beschriftungen, die ganze Saetze sind. Der waagerechte Streifen
-   rollt und bricht nie um - bei sieben Saetzen waere er unbedienbar. Links
+   WOFUER: Beschriftungen, die ganze Sätze sind. Der waagerechte Streifen
+   rollt und bricht nie um - bei sieben Sätzen wäre er unbedienbar. Links
    untereinander darf jede Beschriftung umbrechen und trotzdem lesbar bleiben.
 
    Es ist dieselbe Komponente, nur anders angeordnet: dasselbe Markup, dasselbe
    Skript, dieselben Anker, dieselben Druckregeln. Nur diese Datei weiß davon.  */
 
-/* Leiste in Spalte 1, ALLE Panels in Spalte 2 - ausdruecklich gesetzt und nicht
-   dem Fluss ueberlassen. Ein geschlossenes `<details>` ist im Gitter weiterhin
-   ein Element und bekaeme sonst eine eigene Zelle; die Panels wanderten dann
-   treppenfoermig nach unten, obwohl nur eines sichtbar ist. */
+/* Leiste in Spalte 1, ALLE Panels in Spalte 2 - ausdrücklich gesetzt und nicht
+   dem Fluss überlassen. Ein geschlossenes `<details>` ist im Gitter weiterhin
+   ein Element und bekäme sonst eine eigene Zelle; die Panels wanderten dann
+   treppenförmig nach unten, obwohl nur eines sichtbar ist. */
 .skr-tabs--enhanced.skr-tabs--side {
   display: grid;
   grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
@@ -1833,9 +2008,9 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   border-left-color: var(--skr-color-accent);
 }
 
-/* Schmal ist eine Seitenspalte keine: Unter dieser Breite bliebe fuer den Text
-   nichts uebrig. Dann steht die Leiste wieder oben - untereinander, nicht als
-   Streifen, denn die langen Beschriftungen sind ja der Grund fuer `--side`. */
+/* Schmal ist eine Seitenspalte keine: Unter dieser Breite bliebe für den Text
+   nichts übrig. Dann steht die Leiste wieder oben - untereinander, nicht als
+   Streifen, denn die langen Beschriftungen sind ja der Grund für `--side`. */
 @media (max-width: 768px) {
   .skr-tabs--enhanced.skr-tabs--side { display: block; }
   .skr-tabs--side > .skr-tabs__bar {
@@ -1848,24 +2023,24 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 /* ===========================================================================
    AKKORDEON (`skr-accordion`)
    ---------------------------------------------------------------------------
-   Ueberschriften werden zu Klappbereichen. Der Autor schreibt gewoehnliches
-   Markdown in einen Kasten; das Skript baut daraus Knoepfe und Bereiche und
+   Überschriften werden zu Klappbereichen. Der Autor schreibt gewöhnliches
+   Markdown in einen Kasten; das Skript baut daraus Knöpfe und Bereiche und
    setzt erst danach `--enhanced`.
 
    OHNE DIESE KLASSE PASSIERT HIER NICHTS. Das ist die ganze Absicherung: Ohne
-   JavaScript steht ein gewoehnliches Dokument da, vollstaendig und lesbar. Kein
-   `display: none` ausserhalb von `--enhanced`.
+   JavaScript steht ein gewöhnliches Dokument da, vollständig und lesbar. Kein
+   `display: none` außerhalb von `--enhanced`.
 
    ABGRENZUNG ZU DEN REITERN: Dort schreibt der Autor `<details>` und bekommt
    einen Streifen; hier bleibt die Gliederung des Dokuments stehen und bekommt
    eine Bedienung. Beides exklusiv, beides aus demselben Grund - eine lange
-   Seite soll nicht in ganzer Laenge dastehen.
+   Seite soll nicht in ganzer Länge dastehen.
    =========================================================================== */
 
 /* Der eigene Abstand im Textfluss - der Klassenname steht ZWEIMAL, wie bei den
-   Reitern. Begruendung dort: Der Flussrhythmus `.skr-guide-main > * + *`
-   hat dieselbe Spezifitaet (0-1-0) und laedt spaeter; die Dopplung hebt auf
-   0-2-0 und entscheidet es unabhaengig von der Ladereihenfolge. */
+   Reitern. Begründung dort: Der Flussrhythmus `.skr-guide-main > * + *`
+   hat dieselbe Spezifität (0-1-0) und lädt später; die Dopplung hebt auf
+   0-2-0 und entscheidet es unabhängig von der Ladereihenfolge. */
 .skr-accordion.skr-accordion {
   margin: var(--skr-space-8, 2rem) 0 var(--skr-space-6, 1.5rem);
 }
@@ -1877,16 +2052,21 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   margin: 0;
   border-top: 1px solid var(--skr-color-border);
 }
+/* Mit dem Anker der Überschrift (`skr-heading-anchor`) stehen Knopf und Anker in einer Zeile:
+   Der Knopf nimmt, was der Anker übrig lässt. */
+.skr-accordion--enhanced > :is(h2, h3, h4):has(> .skr-heading-anchor) { display: flex; align-items: center; }
+.skr-accordion--enhanced > :is(h2, h3, h4) > .skr-accordion__toggle { flex: 1 1 auto; min-width: 0; }
+.skr-accordion--enhanced > :is(h2, h3, h4) > .skr-heading-anchor { flex: none; }
 .skr-accordion--enhanced > :is(h2, h3, h4, h5, h6):last-child,
 .skr-accordion--enhanced > .skr-accordion__region:last-child {
   border-bottom: 1px solid var(--skr-color-border);
 }
 
-/* DER KNOPF FUELLT DIE UEBERSCHRIFT. Er erbt Schriftgroesse und -gewicht der
+/* DER KNOPF FUELLT DIE UEBERSCHRIFT. Er erbt Schriftgröße und -gewicht der
    Ebene, in der er steht - eine `###`-Liste sieht damit aus wie `###` und nicht
-   wie eine Reihe gleicher Knoepfe. `width: 100%` macht die ganze Zeile
-   anklickbar; die Zielgroesse (WCAG 2.5.8) ist ueber den Innenabstand ohnehin
-   weit ueberschritten. */
+   wie eine Reihe gleicher Knöpfe. `width: 100%` macht die ganze Zeile
+   anklickbar; die Zielgröße (WCAG 2.5.8) ist über den Innenabstand ohnehin
+   weit überschritten. */
 .skr-accordion__toggle {
   appearance: none; cursor: pointer;
   display: flex; align-items: baseline; gap: 0.6rem;
@@ -1895,7 +2075,7 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   padding: var(--skr-space-3, 0.75rem) 0;
   color: inherit; font: inherit;
   /* MITSCROLLEN BRAUCHT LUFT. Der Header klebt oben; ohne diesen Rand landet
-     der gewaehlte Kopf beim Springen darunter und ist nicht zu sehen. */
+     der gewählte Kopf beim Springen darunter und ist nicht zu sehen. */
   scroll-margin-top: calc(var(--topnav-height, 72px) + 1rem);
 }
 .skr-accordion__toggle:hover { color: var(--skr-color-accent-ink); }
@@ -1905,7 +2085,7 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 
 /* Das Dreieck zeigt den Zustand an - dasselbe Zeichen und dieselbe Drehung wie
    bei Reitern und Fold, damit „aufklappbar“ auf jeder Seite gleich aussieht.
-   `flex: none` haelt es bei langen Ueberschriften in der ersten Zeile. */
+   `flex: none` hält es bei langen Überschriften in der ersten Zeile. */
 .skr-accordion__toggle::before {
   content: ""; flex: none; align-self: flex-start; width: 0.75em; height: 1lh;
   background-color: var(--skr-color-accent-text);
@@ -1915,17 +2095,17 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 }
 .skr-accordion__toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
 
-/* DIE BEWEGUNG - dieselbe Bauart wie im Burger-Menue, aus demselben Grund:
-   `0fr` -> `1fr` rechnet mit der WIRKLICHEN Hoehe. Ein `max-height`-Ansatz
-   faellt beim Zuklappen erst durch den zu grossen Wert, bevor etwas passiert;
+/* DIE BEWEGUNG - dieselbe Bauart wie im Burger-Menü, aus demselben Grund:
+   `0fr` -> `1fr` rechnet mit der WIRKLICHEN Höhe. Ein `max-height`-Ansatz
+   fällt beim Zuklappen erst durch den zu großen Wert, bevor etwas passiert;
    sichtbar wird nur das letzte Zehntel, und das sieht aus wie ein Sprung.
 
-   `minmax(0, 0fr)` und nicht `0fr`: Letzteres ist die Kurzform fuer
-   `minmax(auto, 0fr)`, und das `auto` haelt die Zeile auf der Mindesthoehe des
+   `minmax(0, 0fr)` und nicht `0fr`: Letzteres ist die Kurzform für
+   `minmax(auto, 0fr)`, und das `auto` hält die Zeile auf der Mindesthöhe des
    Inhalts - gemessen blieb der Innenabstand stehen statt null.
 
-   `visibility` schaltet verzoegert: erst nach der Bewegung unsichtbar, beim
-   Oeffnen sofort. So laeuft der Fokus nicht in einen Bereich, der zu ist.
+   `visibility` schaltet verzögert: erst nach der Bewegung unsichtbar, beim
+   Öffnen sofort. So läuft der Fokus nicht in einen Bereich, der zu ist.
 
    Die globale Regel in base.css setzt bei `prefers-reduced-motion` jede Dauer
    auf 0,01 ms - hier steht deshalb keine eigene Ausnahme. */
@@ -1953,20 +2133,20 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 /* ===========================================================================
    KARUSSELL (`skr-carousel`)
    ---------------------------------------------------------------------------
-   Ueberschriften werden zu Panels, die von selbst durchlaufen oder von Hand
+   Überschriften werden zu Panels, die von selbst durchlaufen oder von Hand
    gewechselt werden. Wie beim Akkordeon: Ohne `--enhanced` passiert hier nichts,
-   und ohne JavaScript steht ein gewoehnliches Dokument da.
+   und ohne JavaScript steht ein gewöhnliches Dokument da.
 
    GLEICH GROSS: Alle Panels liegen in derselben Zelle eines Gitters - die Zelle
-   ist so hoch wie das hoechste. Die uebrigen sind unsichtbar, aber da; sonst
-   bestimmten sie die Hoehe nicht mit.
+   ist so hoch wie das höchste. Die übrigen sind unsichtbar, aber da; sonst
+   bestimmten sie die Höhe nicht mit.
 
-   DER WECHSEL WISCHT: Die wartenden Panels stehen neben der Buehne - auf der Seite,
-   von der das naechste kommt (`data-skr-carousel-dir`, vom Skript), das gehende
-   (`is-leaving`) verlaesst sie zur anderen. `translate` und nicht `transform`: So
-   bleibt `transform` frei fuer Gestaltung im Panel. Die Spur schneidet nur
+   DER WECHSEL WISCHT: Die wartenden Panels stehen neben der Bühne - auf der Seite,
+   von der das nächste kommt (`data-skr-carousel-dir`, vom Skript), das gehende
+   (`is-leaving`) verlässt sie zur anderen. `translate` und nicht `transform`: So
+   bleibt `transform` frei für Gestaltung im Panel. Die Spur schneidet nur
    waagerecht ab (`overflow-x: clip`), damit ein Panel nach oben und unten nicht
-   beschnitten wird. Bei reduzierter Bewegung kuerzt base.css die Dauer auf
+   beschnitten wird. Bei reduzierter Bewegung kürzt base.css die Dauer auf
    nahezu null.
    =========================================================================== */
 .skr-carousel.skr-carousel {
@@ -1993,8 +2173,8 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
 .skr-carousel__panel > :last-child { margin-bottom: 0; }
 .skr-carousel__panel img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 
-/* DIE STEUERUNG unter den Panels: zurueck, Punkte, weiter, Schalter. Die Punkte
-   tragen eine Zielflaeche von 24 px (WCAG 2.5.8), sichtbar ist nur der Kern. */
+/* DIE STEUERUNG unter den Panels: zurück, Punkte, weiter, Schalter. Die Punkte
+   tragen eine Zielfläche von 24 px (WCAG 2.5.8), sichtbar ist nur der Kern. */
 .skr-carousel__controls {
   display: flex; align-items: center; justify-content: center;
   gap: var(--skr-space-3, 0.75rem);
@@ -2035,16 +2215,16 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   transition: transform var(--skr-transition, 160ms ease), background-color var(--skr-transition, 160ms ease);
 }
 .skr-carousel__dot[aria-current="true"]::before { background: var(--skr-color-accent); transform: scale(1.4); }
-/* Am Rand eines Karussells ohne Wiederbeginn: zurueckgenommen, aber fokussierbar. */
+/* Am Rand eines Karussells ohne Wiederbeginn: zurückgenommen, aber fokussierbar. */
 .skr-carousel__controls button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .skr-carousel__controls button[aria-disabled="true"]:hover { color: var(--skr-color-ink); border-color: var(--skr-color-border) !important; }
 .skr-carousel__controls button:focus-visible {
   outline: 2px solid var(--skr-color-accent); outline-offset: 2px;
 }
 
-/* Ein Akkordeon IM Akkordeon ruecken wir ein - sonst steht die zweite Ebene auf
+/* Ein Akkordeon IM Akkordeon rücken wir ein - sonst steht die zweite Ebene auf
    derselben Kante wie die erste, und die Schachtelung ist nicht zu sehen. Die
-   Linie links sagt dasselbe noch einmal fuer den, der nur den Rand wahrnimmt. */
+   Linie links sagt dasselbe noch einmal für den, der nur den Rand wahrnimmt. */
 .skr-accordion .skr-accordion.skr-accordion {
   margin: var(--skr-space-2, 0.5rem) 0;
   padding-left: var(--skr-space-4, 1rem);
@@ -2094,10 +2274,10 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
    ============================================================================= */
 .skr-print-contact { display: none; }
 
-/* RUHIGER ZUSTAND fuer Screenshots: `skr.freezeMotion()` (client.js) setzt
+/* RUHIGER ZUSTAND für Screenshots: `skr.freezeMotion()` (client.js) setzt
    `data-skr-motion-frozen` am <html>. Dann steht alles still – keine Animation,
-   kein Uebergang, kein weiches Scrollen. Ein Zustand fuer Werkzeuge, nicht fuer
-   Leser; deshalb mit `!important` ueber jede Einzelregel hinweg. */
+   kein Übergang, kein weiches Scrollen. Ein Zustand für Werkzeuge, nicht für
+   Leser; deshalb mit `!important` über jede Einzelregel hinweg. */
 :root[data-skr-motion-frozen] *,
 :root[data-skr-motion-frozen] *::before,
 :root[data-skr-motion-frozen] *::after {
@@ -2105,4 +2285,21 @@ a.skr-header__badge:focus-visible { outline: 2px solid currentColor; outline-off
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* --- Spalten einer Tabelle, die nicht umbrechen (`skr-table--nowrap-«n»`, skriptorium#684) ---
+   An der Tabelle, je Spalte ab 1: Ihre Zellen brechen nicht um, auch nicht mitten im Wort; die
+   übrigen Spalten teilen sich den Rest. Reicht der Platz nicht, scrollt die Tabelle in ihrem
+   eigenen Bereich (`skr-tablescroll`). */
+.skr-table--nowrap-1 :is(th, td):nth-child(1) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-2 :is(th, td):nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-3 :is(th, td):nth-child(3) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-4 :is(th, td):nth-child(4) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-5 :is(th, td):nth-child(5) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-6 :is(th, td):nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-7 :is(th, td):nth-child(7) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-8 :is(th, td):nth-child(8) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-9 :is(th, td):nth-child(9) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-10 :is(th, td):nth-child(10) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-11 :is(th, td):nth-child(11) { white-space: nowrap; overflow-wrap: normal; }
+.skr-table--nowrap-12 :is(th, td):nth-child(12) { white-space: nowrap; overflow-wrap: normal; }
 }

@@ -1,0 +1,504 @@
+/* Skriptorium: in der Schicht skr.extensions – extensions/didaktikon/crossword-puzzle.css. */
+@layer skr.tokens, skr.base, skr.components, skr.theme, skr.extensions;
+@layer skr.extensions {
+.skr-didaktikon-crossword-puzzle {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--skr-color-bg);
+  color: var(--skr-color-ink);
+  font-family: var(--skr-font-sans);
+}
+
+.skr-didaktikon-crossword-puzzle__main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  /* Die Spalte rechts lässt sich über den Splitter verbreitern (crossword-puzzle.js setzt die Breite). */
+  grid-template-columns: minmax(0, 1fr) auto var(--skr-didaktikon-crossword-puzzle-panel, clamp(18rem, 30vw, 28rem));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* --- Fläche ------------------------------------------------------------------- */
+.skr-didaktikon-crossword-puzzle__board {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Ein Schein des Akzents hinter dem Rätsel. */
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--skr-color-accent) 12%, transparent), transparent 70%);
+}
+.skr-didaktikon-crossword-puzzle__empty { max-width: 32rem; margin: auto; padding: var(--skr-space-6); color: var(--skr-color-ink-muted); text-align: center; }
+.skr-didaktikon-crossword-puzzle__empty[hidden] { display: none; }
+
+/* Rätselmodus: das Gitter in einer Fläche, die zoomt und sich verschieben lässt. */
+.skr-didaktikon-crossword-puzzle__play { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.skr-didaktikon-crossword-puzzle__play[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-dragging] .skr-didaktikon-crossword-puzzle__viewport { cursor: grabbing; }
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-dragging] .skr-didaktikon-crossword-puzzle__canvas { user-select: none; }
+.skr-didaktikon-crossword-puzzle__canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.skr-didaktikon-crossword-puzzle__canvas .skr-didaktikon-crossword__scroll { max-width: none; overflow: visible; width: max-content; }
+.skr-didaktikon-crossword-puzzle__canvas .skr-didaktikon-crossword__cell input { cursor: text; }
+/* Auf der Bühne darf das Gitter größer sein als in einer Seite. */
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__grid { --skr-didaktikon-crossword-cell: 2.5rem; }
+
+/* Zoom: drei Symbole unten rechts auf Glas. */
+.skr-didaktikon-crossword-puzzle__zoom {
+  position: absolute;
+  right: var(--skr-space-4);
+  bottom: var(--skr-space-4);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--skr-didaktikon-crossword-puzzle-edge);
+  border-radius: var(--skr-radius-lg);
+  background: var(--skr-didaktikon-crossword-puzzle-glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 0 1rem color-mix(in oklab, var(--skr-color-accent) 22%, transparent);
+  cursor: default;
+}
+.skr-didaktikon-crossword-puzzle__tool {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--skr-radius);
+  background: none;
+  color: var(--skr-color-ink-muted);
+  cursor: pointer;
+}
+.skr-didaktikon-crossword-puzzle__tool svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.skr-didaktikon-crossword-puzzle__tool:hover:not(:disabled),
+.skr-didaktikon-crossword-puzzle__tool:focus-visible {
+  color: var(--skr-color-accent-ink);
+  background: color-mix(in oklab, var(--skr-color-accent) 16%, transparent);
+}
+
+/* Unter der Fläche: Lösungswort, Meldung und Bedienung des Rätsels. */
+.skr-didaktikon-crossword-puzzle__footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--skr-space-2) var(--skr-space-4);
+  padding: 0 var(--skr-space-6) var(--skr-space-4);
+}
+.skr-didaktikon-crossword-puzzle__crossword { display: contents; }
+.skr-didaktikon-crossword-puzzle__footer .skr-didaktikon-crossword__ui { display: contents; }
+.skr-didaktikon-crossword-puzzle__footer .skr-didaktikon-crossword__board { display: none; }
+.skr-didaktikon-crossword-puzzle__footer .skr-didaktikon-crossword__solution { margin-top: var(--skr-space-2); }
+/* Die Bedienung des Bausteins bleibt verborgen – Hilfe und Neu beginnen stehen oben rechts. */
+.skr-didaktikon-crossword-puzzle__footer .skr-didaktikon-crossword__actions { display: none; }
+.skr-didaktikon-crossword-puzzle__footer .skr-didaktikon-crossword__status { flex-basis: 100%; order: -1; margin: 0; }
+
+/* --- Anmutung auf der Bühne: Glas, Kacheln, Glow --------------------------------- */
+.skr-didaktikon-crossword-puzzle {
+  --skr-didaktikon-crossword-puzzle-glass: color-mix(in oklab, var(--skr-color-bg) 70%, transparent);
+  --skr-didaktikon-crossword-puzzle-edge: color-mix(in oklab, var(--skr-color-accent) 40%, transparent);
+  --skr-didaktikon-crossword-puzzle-glow: color-mix(in oklab, var(--skr-color-accent) 45%, transparent);
+}
+/* Das Gitter steht frei auf der Fläche, ohne Rahmen; Platz für den Schein der Felder. */
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__scroll { padding: var(--skr-space-2); }
+/* Felder als einzelne Kacheln mit Abstand, durchscheinend über der Fläche. */
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell {
+  margin: 2px;
+  border: 1px solid color-mix(in oklab, var(--skr-color-ink) 28%, transparent);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--skr-color-ink) 5%, transparent);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--block { border-color: transparent; background: transparent; }
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--solution {
+  box-shadow: inset 0 0 0 2px var(--skr-color-accent), 0 0 8px var(--skr-didaktikon-crossword-puzzle-glow);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--word {
+  background: color-mix(in oklab, var(--skr-color-accent) 20%, transparent);
+  border-color: var(--skr-didaktikon-crossword-puzzle-edge);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--current {
+  outline: 2px solid var(--skr-color-accent);
+  outline-offset: -2px;
+  background: color-mix(in oklab, var(--skr-color-accent) 32%, transparent);
+  box-shadow: 0 0 14px var(--skr-color-accent);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--wrong {
+  background: color-mix(in oklab, var(--skr-color-danger) 26%, transparent);
+  border-color: color-mix(in oklab, var(--skr-color-danger) 55%, transparent);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell--solved {
+  background: color-mix(in oklab, var(--skr-color-success) 30%, transparent);
+  border-color: color-mix(in oklab, var(--skr-color-success) 55%, transparent);
+}
+/* Hinweise: das gewählte Wort mit Akzentleiste und Schein. */
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__clue button:hover {
+  background: color-mix(in oklab, var(--skr-color-ink) 6%, transparent);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__clue--current button {
+  background: color-mix(in oklab, var(--skr-color-accent) 20%, transparent);
+  box-shadow: inset 3px 0 0 var(--skr-color-accent), 0 0 12px var(--skr-didaktikon-crossword-puzzle-glow);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__solution-letters input {
+  border-radius: 6px;
+  background: var(--skr-didaktikon-crossword-puzzle-glass);
+  box-shadow: 0 0 8px var(--skr-didaktikon-crossword-puzzle-glow);
+}
+/* Gelöst: Felder (Baustein) und Lösungswort leuchten in der Farbe für Erfolg. */
+.skr-didaktikon-crossword-puzzle--solved .skr-didaktikon-crossword__solution-letters input {
+  border-color: var(--skr-color-success);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--skr-color-success) 70%, transparent);
+}
+.skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__status {
+  color: var(--skr-color-success-ink);
+  text-shadow: 0 0 1rem color-mix(in oklab, var(--skr-color-success) 45%, transparent);
+}
+/* Editor: Fokus mit Schein. */
+.skr-didaktikon-crossword-puzzle__field:focus-visible {
+  outline: none;
+  border-color: var(--skr-color-accent);
+  box-shadow: 0 0 0 1px var(--skr-color-accent), 0 0 10px var(--skr-didaktikon-crossword-puzzle-glow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell { transition: none; }
+}
+
+/* --- Bearbeiten: ohne Spalte, die Fläche über die ganze Breite; unten eine feste Fußleiste. */
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-mode="edit"] .skr-didaktikon-crossword-puzzle__main,
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-mode="start"] .skr-didaktikon-crossword-puzzle__main { grid-template-columns: minmax(0, 1fr); }
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-mode="edit"] .skr-didaktikon-crossword-puzzle__panel,
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-mode="start"] .skr-didaktikon-crossword-puzzle__panel { display: none; }
+
+/* --- Noch kein Rätsel: die beiden Wege dazu, mittig auf der Fläche. ------------------- */
+.skr-didaktikon-crossword-puzzle__start {
+  margin: auto;
+  max-width: 30rem;
+  padding: var(--skr-space-6);
+  text-align: center;
+}
+.skr-didaktikon-crossword-puzzle__start[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__start-title { margin: 0 0 var(--skr-space-2); font-size: 1.5rem; }
+.skr-didaktikon-crossword-puzzle__start-text { margin: 0 0 var(--skr-space-4); color: var(--skr-color-ink-muted); }
+.skr-didaktikon-crossword-puzzle__start-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--skr-space-2); }
+.skr-didaktikon-crossword-puzzle__editbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--skr-space-2);
+  padding: var(--skr-space-3, 0.75rem) var(--skr-space-6);
+  border-top: 1px solid var(--skr-border-soft, var(--skr-color-border));
+  background: color-mix(in oklab, var(--skr-color-bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.skr-didaktikon-crossword-puzzle__editbar[hidden] { display: none; }
+/* Links „Alle Begriffe löschen“ und „Änderungen verwerfen“, rechts Exportieren und Speichern. */
+.skr-didaktikon-crossword-puzzle__editbar .skr-didaktikon-crossword-puzzle__message { flex: 1 1 12rem; display: block; min-height: 1.5em; }
+.skr-didaktikon-crossword-puzzle__editbar [data-skr-didaktikon-crossword-puzzle-clear] { order: -2; }
+.skr-didaktikon-crossword-puzzle__editbar [data-skr-didaktikon-crossword-puzzle-discard] { order: -1; margin-inline-end: auto; }
+.skr-didaktikon-crossword-puzzle__editbar .skr-didaktikon-crossword-puzzle__message { order: 0; }
+/* Exportiert: kurz „Kopiert!“ mit grünem Haken im Knopf. */
+.skr-didaktikon-crossword-puzzle__copied { color: var(--skr-color-success-ink); border-color: var(--skr-color-success); }
+.skr-didaktikon-crossword-puzzle__check {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  fill: none;
+  stroke: var(--skr-color-success);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Splitter: eine schmale Griffleiste zwischen Fläche und Spalte. ------------------ */
+.skr-didaktikon-crossword-puzzle__splitter {
+  position: relative;
+  width: 9px;
+  margin-inline: -4px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+.skr-didaktikon-crossword-puzzle__splitter[hidden] { display: none; }
+/* Sichtbar ist eine dünne Linie, beim Zeigen und Ziehen im Akzent mit einem Griff in der Mitte. */
+.skr-didaktikon-crossword-puzzle__splitter::before {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  background: var(--skr-border-soft, var(--skr-color-border));
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.skr-didaktikon-crossword-puzzle__splitter::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 5px;
+  height: 2.5rem;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: var(--skr-color-border);
+  transition: background-color 0.15s ease;
+}
+.skr-didaktikon-crossword-puzzle__splitter:hover::before,
+.skr-didaktikon-crossword-puzzle__splitter:focus-visible::before,
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-resizing] .skr-didaktikon-crossword-puzzle__splitter::before {
+  background: var(--skr-color-accent);
+  box-shadow: 0 0 0.6rem var(--skr-didaktikon-crossword-puzzle-glow);
+}
+.skr-didaktikon-crossword-puzzle__splitter:hover::after,
+.skr-didaktikon-crossword-puzzle__splitter:focus-visible::after,
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-resizing] .skr-didaktikon-crossword-puzzle__splitter::after { background: var(--skr-color-accent); }
+.skr-didaktikon-crossword-puzzle__splitter:focus-visible { outline: none; }
+.skr-didaktikon-crossword-puzzle[data-skr-didaktikon-crossword-puzzle-resizing] { cursor: col-resize; user-select: none; }
+
+/* --- Spalte ------------------------------------------------------------------- */
+.skr-didaktikon-crossword-puzzle__panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--skr-space-4);
+  padding: var(--skr-space-4);
+  /* Oben rechts steht das ✕ der Bühne; die Spalte beginnt darunter. */
+  padding-top: calc(var(--skr-space-4) + 3.25rem);
+}
+.skr-didaktikon-crossword-puzzle__content > :first-child { margin-top: 0; }
+.skr-didaktikon-crossword-puzzle__content:empty { display: none; }
+
+/* Werkzeuge: Symbole oben rechts über den Hinweisen. */
+.skr-didaktikon-crossword-puzzle__toolbar { display: flex; justify-content: flex-end; }
+.skr-didaktikon-crossword-puzzle__toolbar[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__tools { display: flex; align-items: center; gap: var(--skr-space-1); }
+.skr-didaktikon-crossword-puzzle__tools[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__tool:disabled { opacity: 0.4; cursor: default; background: none; }
+.skr-didaktikon-crossword-puzzle__tool[aria-expanded="true"] {
+  color: var(--skr-color-accent-ink);
+  background: color-mix(in oklab, var(--skr-color-accent) 16%, transparent);
+}
+/* Das Menü der Hilfe: ein Glas-Kärtchen unter dem Fragezeichen. */
+.skr-didaktikon-crossword-puzzle__help { position: relative; }
+.skr-didaktikon-crossword-puzzle__menu {
+  position: absolute;
+  top: calc(100% + var(--skr-space-1));
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  padding: var(--skr-space-1);
+  border: 1px solid var(--skr-didaktikon-crossword-puzzle-edge);
+  border-radius: var(--skr-radius-lg);
+  background: color-mix(in oklab, var(--skr-color-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 0 1.25rem color-mix(in oklab, var(--skr-color-accent) 25%, transparent), 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.skr-didaktikon-crossword-puzzle__menu[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__menu-item {
+  padding: var(--skr-space-2) var(--skr-space-3, 0.75rem);
+  border: 0;
+  border-radius: var(--skr-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skr-didaktikon-crossword-puzzle__menu-item:hover,
+.skr-didaktikon-crossword-puzzle__menu-item:focus-visible { background: color-mix(in oklab, var(--skr-color-accent) 16%, transparent); }
+
+/* Code importieren: ein kleines Fenster. */
+.skr-didaktikon-crossword-puzzle__dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: var(--skr-space-4);
+  border: 1px solid var(--skr-didaktikon-crossword-puzzle-edge);
+  border-radius: var(--skr-radius-lg);
+  background: var(--skr-color-bg);
+  color: var(--skr-color-ink);
+  box-shadow: 0 0 2rem color-mix(in oklab, var(--skr-color-accent) 30%, transparent), 0 16px 40px rgb(0 0 0 / 0.3);
+}
+.skr-didaktikon-crossword-puzzle__dialog::backdrop { background: rgb(0 0 0 / 0.35); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.skr-didaktikon-crossword-puzzle__dialog-title { margin: 0 0 var(--skr-space-2); font-size: 1.125rem; }
+.skr-didaktikon-crossword-puzzle__dialog .skr-didaktikon-crossword-puzzle__code-actions { justify-content: flex-end; margin-top: var(--skr-space-2); }
+
+/* Die Hinweise: kleiner, ohne Rahmen; Waagerecht und Senkrecht mit Pfeil. */
+.skr-didaktikon-crossword-puzzle__clues { font-size: 1rem; }
+.skr-didaktikon-crossword-puzzle__clues .skr-didaktikon-crossword__clues { padding: 0; border: 0; background: none; box-shadow: none; }
+.skr-didaktikon-crossword-puzzle__clues .skr-didaktikon-crossword__clue-title {
+  display: flex;
+  align-items: center;
+  gap: var(--skr-space-1);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--skr-color-ink-muted);
+}
+.skr-didaktikon-crossword-puzzle__arrow {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--skr-color-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skr-didaktikon-crossword-puzzle__clues .skr-didaktikon-crossword__clue button { padding-block: 0.15rem; }
+.skr-didaktikon-crossword-puzzle__clues .skr-didaktikon-crossword__clue-group + .skr-didaktikon-crossword__clue-group { margin-top: var(--skr-space-6, 1.5rem); }
+.skr-didaktikon-crossword-puzzle__code { display: flex; flex-direction: column; gap: var(--skr-space-1); }
+.skr-didaktikon-crossword-puzzle__code[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__code-text { resize: vertical; font-family: var(--skr-font-mono, monospace); font-size: 0.8125rem; word-break: break-all; }
+.skr-didaktikon-crossword-puzzle__code-actions { display: flex; gap: var(--skr-space-2); }
+.skr-didaktikon-crossword-puzzle__message { margin: 0; color: var(--skr-color-ink-muted); }
+.skr-didaktikon-crossword-puzzle__message:empty { display: none; }
+.skr-didaktikon-crossword-puzzle__clues[hidden] { display: none; }
+
+/* --- Editor: in der Mitte der Fläche, eine Zeile je Begriff ------------------------ */
+.skr-didaktikon-crossword-puzzle__editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--skr-space-2);
+  /* Über die ganze Breite der Fläche. */
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--skr-space-6);
+}
+.skr-didaktikon-crossword-puzzle__editor[hidden] { display: none; }
+.skr-didaktikon-crossword-puzzle__editor-title { margin: 0 0 var(--skr-space-2); font-size: 1.25rem; }
+.skr-didaktikon-crossword-puzzle__columns,
+.skr-didaktikon-crossword-puzzle__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) 2.25rem;
+  gap: var(--skr-space-2);
+  align-items: center;
+}
+.skr-didaktikon-crossword-puzzle__columns { padding-inline: 2.25rem 0; font-size: 0.875em; font-weight: 600; color: var(--skr-color-ink-muted); }
+.skr-didaktikon-crossword-puzzle__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--skr-space-2);
+  counter-reset: skr-didaktikon-crossword-puzzle-row;
+}
+/* Jede Zeile auf Glas, mit ihrer Nummer vorn. */
+.skr-didaktikon-crossword-puzzle__row {
+  position: relative;
+  padding: var(--skr-space-2) var(--skr-space-2) var(--skr-space-2) 2.25rem;
+  border: 1px solid color-mix(in oklab, var(--skr-color-ink) 14%, transparent);
+  border-radius: var(--skr-radius-lg);
+  background: var(--skr-didaktikon-crossword-puzzle-glass);
+  counter-increment: skr-didaktikon-crossword-puzzle-row;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.skr-didaktikon-crossword-puzzle__row::before {
+  content: counter(skr-didaktikon-crossword-puzzle-row);
+  position: absolute;
+  left: 0;
+  width: 2.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--skr-color-accent-ink);
+}
+.skr-didaktikon-crossword-puzzle__row:focus-within {
+  border-color: var(--skr-didaktikon-crossword-puzzle-edge);
+  box-shadow: 0 0 0.9rem var(--skr-didaktikon-crossword-puzzle-glow);
+}
+.skr-didaktikon-crossword-puzzle__field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--skr-space-2);
+  font: inherit;
+  color: inherit;
+  background: var(--skr-color-bg);
+  border: 1px solid var(--skr-color-border);
+  border-radius: var(--skr-radius);
+}
+.skr-didaktikon-crossword-puzzle__term { text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em; }
+.skr-didaktikon-crossword-puzzle__term::placeholder { text-transform: none; font-weight: 400; letter-spacing: normal; }
+.skr-didaktikon-crossword-puzzle__drop {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--skr-radius);
+  background: none;
+  color: var(--skr-color-ink-muted);
+  cursor: pointer;
+}
+.skr-didaktikon-crossword-puzzle__drop:hover,
+.skr-didaktikon-crossword-puzzle__drop:focus-visible { color: var(--skr-color-danger-ink); background: color-mix(in oklab, var(--skr-color-danger) 14%, transparent); }
+/* Die leere Zeile am Ende wartet aufs Weiterschreiben – entfernen lässt sie sich nicht. */
+.skr-didaktikon-crossword-puzzle__row:last-child .skr-didaktikon-crossword-puzzle__drop { visibility: hidden; }
+.skr-didaktikon-crossword-puzzle__label { margin-top: var(--skr-space-2); font-weight: 600; }
+.skr-didaktikon-crossword-puzzle__solution { max-width: 20rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.skr-didaktikon-crossword-puzzle__problems { margin: 0; padding-left: 1.25em; color: var(--skr-color-warning-ink); }
+.skr-didaktikon-crossword-puzzle__problems:empty { display: none; }
+
+/* --- Schmal: Rätsel oben, Spalte darunter; dann scrollt die Seite. ------------------ */
+@media (max-width: 52rem) {
+  .skr-didaktikon-crossword-puzzle { height: auto; overflow: visible; }
+  .skr-didaktikon-crossword-puzzle__main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .skr-didaktikon-crossword-puzzle__splitter { display: none; }
+  .skr-didaktikon-crossword-puzzle__viewport { height: 70vh; height: 70dvh; flex: none; }
+  .skr-didaktikon-crossword-puzzle__editor { padding: var(--skr-space-4); padding-top: calc(var(--skr-space-4) + 3rem); }
+  .skr-didaktikon-crossword-puzzle__editbar { position: sticky; bottom: 0; padding-inline: var(--skr-space-4); }
+  .skr-didaktikon-crossword-puzzle__row { grid-template-columns: minmax(0, 1fr) 2.25rem; }
+  .skr-didaktikon-crossword-puzzle__clue { grid-column: 1; }
+  .skr-didaktikon-crossword-puzzle__drop { grid-row: 1 / span 2; grid-column: 2; }
+  .skr-didaktikon-crossword-puzzle__columns { display: none; }
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__grid { --skr-didaktikon-crossword-cell: 2.1rem; }
+  .skr-didaktikon-crossword-puzzle__panel { padding-top: var(--skr-space-4); border-left: 0; border-top: 1px solid var(--skr-border-soft); overflow: visible; }
+}
+
+/* --- Druck: das Rätsel ohne Spalte und Bedienung. ------------------------------------ */
+@media print {
+  .skr-didaktikon-crossword-puzzle { height: auto; overflow: visible; display: block; }
+  .skr-didaktikon-crossword-puzzle__main { display: block; }
+  .skr-didaktikon-crossword-puzzle__panel { display: none !important; }
+  .skr-didaktikon-crossword-puzzle__board { background: none !important; }
+  .skr-didaktikon-crossword-puzzle__viewport { overflow: visible; height: auto; }
+  .skr-didaktikon-crossword-puzzle__canvas { position: static; transform: none !important; }
+  .skr-didaktikon-crossword-puzzle__zoom,
+  .skr-didaktikon-crossword-puzzle__actions { display: none !important; }
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__scroll,
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__clues,
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__cell,
+  .skr-didaktikon-crossword-puzzle .skr-didaktikon-crossword__solution-letters input {
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+}

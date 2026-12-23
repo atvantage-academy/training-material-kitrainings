@@ -31,4 +31,13 @@
 :root {
   --skr-color-accent-text: light-dark(#b33b00, #ff6a1f);
 }
+
+/* Primäre Buttons im Marken-Orange, nicht im Anthrazit des Marken-Exports. Weiß trägt darauf
+   nur 3,2:1, Anthrazit 3,4:1 – die Schrift nimmt deshalb das Ink der Überschriften (4,8:1),
+   beim Überfahren auf einem helleren Orange (5,4:1). */
+:root {
+  --button-bg: var(--avd-orange);
+  --button-text: var(--avd-ink);
+  --button-bg-hover: #ff6a1f;
+}
 }

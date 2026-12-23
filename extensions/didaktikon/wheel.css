@@ -1,0 +1,376 @@
+/* Skriptorium: in der Schicht skr.extensions – extensions/didaktikon/wheel.css. */
+@layer skr.tokens, skr.base, skr.components, skr.theme, skr.extensions;
+@layer skr.extensions {
+.skr-didaktikon-wheel {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--skr-color-bg);
+  color: var(--skr-color-ink);
+  font-family: var(--skr-font-sans);
+}
+
+.skr-didaktikon-wheel__main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 28vw, 26rem);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* --- Rad --------------------------------------------------------------------- */
+.skr-didaktikon-wheel__arena {
+  position: relative;
+  /* Ein Schein des Akzents hinter dem Rad. */
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--skr-color-accent) 14%, transparent), transparent 75%);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--skr-space-4);
+  padding: var(--skr-space-4);
+}
+.skr-didaktikon-wheel__disc {
+  width: min(100%, calc(100dvh - 14rem));
+  max-width: 44rem;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.skr-didaktikon-wheel[data-skr-didaktikon-wheel-spinning] .skr-didaktikon-wheel__disc { cursor: progress; }
+.skr-didaktikon-wheel__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 1.5rem color-mix(in oklab, var(--skr-color-accent) 35%, transparent));
+}
+
+.skr-didaktikon-wheel__base { fill: var(--skr-color-bg-subtle); }
+.skr-didaktikon-wheel__segment {
+  stroke: color-mix(in oklab, var(--skr-color-bg) 70%, transparent);
+  stroke-width: 0.8;
+  transition: fill 0.3s ease;
+}
+.skr-didaktikon-wheel__segment--1 { fill: color-mix(in oklab, var(--skr-color-accent) 42%, transparent); }
+.skr-didaktikon-wheel__segment--2 { fill: color-mix(in oklab, var(--skr-color-ink) 14%, transparent); }
+.skr-didaktikon-wheel__segment--3 { fill: color-mix(in oklab, var(--skr-color-accent) 28%, transparent); }
+.skr-didaktikon-wheel__segment--4 { fill: color-mix(in oklab, var(--skr-color-ink) 5%, transparent); }
+.skr-didaktikon-wheel__segment--empty { fill: transparent; stroke: var(--skr-color-border); stroke-width: 1; }
+/* Der Gezogene leuchtet, bis das Rad wieder dreht: eine deckende, helle Tönung (im dunklen
+   Schema eine dunkle) mit leuchtendem Rand – die Schrift bleibt `--skr-color-ink`. */
+.skr-didaktikon-wheel__segment--winner {
+  fill: color-mix(in oklab, var(--skr-color-accent) 30%, var(--skr-color-bg));
+  stroke: var(--skr-color-accent);
+  stroke-width: 2.2;
+}
+.skr-didaktikon-wheel__name {
+  fill: var(--skr-color-ink);
+  font-family: var(--skr-font-sans);
+  font-weight: 600;
+  pointer-events: none;
+}
+.skr-didaktikon-wheel__name--winner { font-weight: 800; }
+/* Glanz: ein Lichtfleck oben links, er dreht nicht mit – das Rad wirkt wie unter Glas. */
+.skr-didaktikon-wheel__shine { pointer-events: none; }
+.skr-didaktikon-wheel__shine-stop--from { stop-color: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.16)); }
+.skr-didaktikon-wheel__shine-stop--to { stop-color: rgb(255 255 255 / 0); }
+.skr-didaktikon-wheel__rim {
+  fill: none;
+  stroke: var(--skr-color-accent);
+  stroke-width: 2.5;
+}
+.skr-didaktikon-wheel__hub {
+  fill: var(--skr-color-bg);
+  stroke: var(--skr-color-accent);
+  stroke-width: 2;
+}
+.skr-didaktikon-wheel__pointer {
+  fill: var(--skr-color-accent);
+  stroke: var(--skr-color-bg);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.skr-didaktikon-wheel__message { fill: var(--skr-color-ink-muted); font-size: 8px; font-family: var(--skr-font-sans); }
+
+/* Ohne Skript und im Druck: die Einträge als Liste an der Stelle des Rads. */
+.skr-didaktikon-wheel__fallback { margin: 0; padding-left: 1.5em; columns: 2; }
+
+.skr-didaktikon-wheel__spin {
+  font-size: 1.15rem;
+  padding-inline: var(--skr-space-6);
+  box-shadow: 0 0 1rem color-mix(in oklab, var(--skr-color-accent) 40%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+.skr-didaktikon-wheel__spin:hover:not(:disabled),
+.skr-didaktikon-wheel__spin:focus-visible { box-shadow: 0 0 1.6rem color-mix(in oklab, var(--skr-color-accent) 65%, transparent); }
+
+/* Das Ergebnis liegt über dem Rad, mittig – groß genug für die letzte Reihe im Raum. */
+.skr-didaktikon-wheel__result {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(90%, 32rem);
+  padding: var(--skr-space-4) var(--skr-space-6);
+  border-radius: var(--skr-radius-lg);
+  /* Glas: durchscheinend über dem Rad, mit Schein des Akzents. */
+  background: color-mix(in oklab, var(--skr-color-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid color-mix(in oklab, var(--skr-color-accent) 55%, transparent);
+  box-shadow:
+    0 0 2rem color-mix(in oklab, var(--skr-color-accent) 40%, transparent),
+    0 12px 32px rgb(0 0 0 / 0.25);
+  text-align: center;
+  animation: skr-didaktikon-wheel-pop 0.35s ease-out;
+}
+@keyframes skr-didaktikon-wheel-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-wheel__result { animation: none; }
+}
+.skr-didaktikon-wheel__result[hidden] { display: none; }
+.skr-didaktikon-wheel__winner {
+  margin: 0;
+  color: var(--skr-color-accent-ink);
+  text-shadow: 0 0 1.2rem color-mix(in oklab, var(--skr-color-accent) 45%, transparent);
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.skr-didaktikon-wheel__note { margin: var(--skr-space-2) 0 0; color: var(--skr-color-ink-muted); }
+/* Der Hinweis nach dem Zug blendet weich ein – die Zeile behält ihre Höhe. Danach blendet die
+   ganze Karte zügig aus (`--leaving`, wheel-view.js nimmt sie dann weg). */
+.skr-didaktikon-wheel__note:empty::before { content: "\00a0"; }
+.skr-didaktikon-wheel__note--flash { animation: skr-didaktikon-wheel-note-in 0.45s ease-out; }
+@keyframes skr-didaktikon-wheel-note-in {
+  from { opacity: 0; transform: translateY(0.35em); }
+  to { opacity: 1; transform: none; }
+}
+.skr-didaktikon-wheel__result--leaving { animation: skr-didaktikon-wheel-leave 0.35s ease-in forwards; }
+@keyframes skr-didaktikon-wheel-leave {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-wheel__note--flash,
+  .skr-didaktikon-wheel__result--leaving { animation: none; }
+}
+.skr-didaktikon-wheel__decide {
+  display: flex;
+  justify-content: center;
+  gap: var(--skr-space-2);
+  margin-top: var(--skr-space-4);
+}
+
+/* --- Spalte ------------------------------------------------------------------ */
+.skr-didaktikon-wheel__panel {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--skr-space-4);
+  padding: var(--skr-space-4);
+  /* Oben rechts steht das ✕ der Bühne; die Spalte beginnt darunter. */
+  padding-top: calc(var(--skr-space-4) + 3.25rem);
+  border-left: 1px solid var(--skr-border-soft);
+}
+.skr-didaktikon-wheel__content > :first-child { margin-top: 0; }
+.skr-didaktikon-wheel__content:empty { display: none; }
+.skr-didaktikon-wheel__editor { display: flex; flex-direction: column; gap: var(--skr-space-1); }
+/* Überschrift links, Werkzeuge als Symbole rechts darüber. */
+.skr-didaktikon-wheel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--skr-space-2); }
+.skr-didaktikon-wheel__label { margin: 0; font-size: 1rem; font-weight: 600; }
+.skr-didaktikon-wheel__tools { display: flex; align-items: center; gap: var(--skr-space-1); }
+.skr-didaktikon-wheel__tools[hidden] { display: none; }
+.skr-didaktikon-wheel__tool {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--skr-radius);
+  background: none;
+  color: var(--skr-color-ink-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.skr-didaktikon-wheel__tool svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skr-didaktikon-wheel__tool:hover:not(:disabled),
+.skr-didaktikon-wheel__tool:focus-visible {
+  color: var(--skr-color-accent-ink);
+  background: color-mix(in oklab, var(--skr-color-accent) 14%, transparent);
+  box-shadow: 0 0 0.8rem color-mix(in oklab, var(--skr-color-accent) 35%, transparent);
+}
+.skr-didaktikon-wheel__tool:disabled { opacity: 0.4; cursor: default; }
+.skr-didaktikon-wheel__tool[data-skr-didaktikon-wheel-audible] .skr-didaktikon-wheel__sound-off,
+.skr-didaktikon-wheel__tool:not([data-skr-didaktikon-wheel-audible]) .skr-didaktikon-wheel__sound-on { display: none; }
+
+/* Lautstärke: ein Glas-Kärtchen unter dem Lautsprecher, darin der Schieber senkrecht – oben
+   laut, unten leise – und der Schalter Ton an/aus. */
+.skr-didaktikon-wheel__sound { position: relative; }
+.skr-didaktikon-wheel__volume {
+  position: absolute;
+  top: calc(100% + var(--skr-space-1));
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--skr-space-2);
+  padding: var(--skr-space-3, 0.75rem) var(--skr-space-2);
+  border: 1px solid color-mix(in oklab, var(--skr-color-accent) 45%, transparent);
+  border-radius: var(--skr-radius-lg);
+  background: color-mix(in oklab, var(--skr-color-bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 0 1.25rem color-mix(in oklab, var(--skr-color-accent) 30%, transparent), 0 8px 24px rgb(0 0 0 / 0.2);
+}
+.skr-didaktikon-wheel__volume[hidden] { display: none; }
+.skr-didaktikon-wheel__slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 1.5rem;
+  height: 8rem;
+  margin: 0;
+  accent-color: var(--skr-color-accent);
+  cursor: pointer;
+}
+.skr-didaktikon-wheel__slider:disabled { opacity: 0.4; cursor: default; }
+.skr-didaktikon-wheel__mute {
+  padding: var(--skr-space-1) var(--skr-space-2);
+  border: 1px solid var(--skr-color-border);
+  border-radius: var(--skr-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skr-didaktikon-wheel__mute:hover,
+.skr-didaktikon-wheel__mute:focus-visible { border-color: var(--skr-color-accent); }
+
+/* Die Liste: Mit Eingabefeld liegt sie deckungsgleich unter dem durchsichtigen Text – gleiche
+   Schrift, gleicher Innenabstand, gleicher Umbruch –, nur der Cursor kommt vom Feld. Durchsichtig
+   wird das Feld erst, wenn wheel.js die Liste füllt (`--mirrored`); ohne Skript bleibt es normal. */
+.skr-didaktikon-wheel__field { position: relative; }
+.skr-didaktikon-wheel__list,
+.skr-didaktikon-wheel__entries {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--skr-space-2);
+  font: inherit;
+  line-height: 1.5;
+  letter-spacing: normal;
+  border: 1px solid var(--skr-color-border);
+  border-radius: var(--skr-radius);
+}
+.skr-didaktikon-wheel__field--editable:not(.skr-didaktikon-wheel__field--mirrored) .skr-didaktikon-wheel__list { display: none; }
+.skr-didaktikon-wheel__field--editable .skr-didaktikon-wheel__list {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--skr-color-ink);
+  background: var(--skr-color-bg);
+  border-color: transparent;
+  pointer-events: none;
+}
+.skr-didaktikon-wheel__entries {
+  position: relative;
+  display: block;
+  min-height: 12rem;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: inherit;
+  background: var(--skr-color-bg);
+}
+.skr-didaktikon-wheel__field--mirrored .skr-didaktikon-wheel__entries {
+  color: transparent;
+  caret-color: var(--skr-color-ink);
+  background: transparent;
+}
+.skr-didaktikon-wheel__field--mirrored .skr-didaktikon-wheel__entries::selection { color: transparent; background: color-mix(in oklab, var(--skr-color-accent) 30%, transparent); }
+.skr-didaktikon-wheel__entries[readonly] { cursor: progress; }
+.skr-didaktikon-wheel__items { margin: 0; padding-left: 1.75em; }
+.skr-didaktikon-wheel__line { transition: color 0.3s ease; }
+/* Gezogen: durchgestrichen und ausgegraut – ohne andere Schriftstärke, die die Zeilen
+   verschieben würde. */
+.skr-didaktikon-wheel__line--drawn {
+  color: var(--skr-color-ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in oklab, var(--skr-color-accent) 70%, transparent);
+  opacity: 0.6;
+}
+.skr-didaktikon-wheel__hint { margin: 0; font-size: 0.875em; color: var(--skr-color-ink-muted); }
+
+/* --- Konfetti: über allem, ohne Klicks abzufangen. ----------------------------- */
+.skr-didaktikon-wheel__confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 600px;
+}
+.skr-didaktikon-wheel__bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  will-change: transform;
+}
+.skr-didaktikon-wheel__bit--round { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.skr-didaktikon-wheel__bit--1 { background: var(--skr-color-accent); }
+.skr-didaktikon-wheel__bit--2 { background: var(--skr-color-primary); }
+.skr-didaktikon-wheel__bit--3 { background: var(--skr-color-success); }
+.skr-didaktikon-wheel__bit--4 { background: var(--skr-color-warning); }
+.skr-didaktikon-wheel__bit--5 { background: var(--skr-color-info); }
+.skr-didaktikon-wheel__bit--6 { background: var(--skr-color-danger); }
+
+/* --- Schmal: Rad oben, Spalte darunter; dann scrollt die Seite. ------------------ */
+@media (max-width: 52rem) {
+  .skr-didaktikon-wheel { height: auto; overflow: visible; }
+  .skr-didaktikon-wheel__main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  /* Oben rechts steht das ✕ der Bühne; das Rad beginnt darunter. */
+  .skr-didaktikon-wheel__arena { padding-top: calc(var(--skr-space-4) + 3rem); }
+  .skr-didaktikon-wheel__disc { width: min(100%, 30rem); }
+  .skr-didaktikon-wheel__panel { padding-top: var(--skr-space-4); border-left: 0; border-top: 1px solid var(--skr-border-soft); overflow: visible; }
+}
+
+/* --- Druck: Liste statt Rad, ohne Bedienung. ------------------------------------- */
+@media print {
+  .skr-didaktikon-wheel { height: auto; overflow: visible; display: block; }
+  .skr-didaktikon-wheel__main { display: block; }
+  .skr-didaktikon-wheel__actions,
+  .skr-didaktikon-wheel__result,
+  .skr-didaktikon-wheel__tools,
+  .skr-didaktikon-wheel__confetti,
+  .skr-didaktikon-wheel__svg { display: none !important; }
+}
+}

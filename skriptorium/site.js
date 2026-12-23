@@ -1,8 +1,8 @@
 /* =============================================================================
    Web / GitHub Pages – Seitenverhalten
    -----------------------------------------------------------------------------
-   Optionales Verhalten für Webseiten-Layouts, das ÜBER das markenweite
-   skriptorium/client.js hinausgeht: Jahreszahl im Fußbereich, Merken der
+   Optionales Verhalten für Webseiten-Layouts, das ÜBER das Seitenskript
+   (core.js bis client.js) hinausgeht: Jahreszahl im Fußbereich, Merken der
    gewählten Sprache. Abhängigkeitsfrei; geladen vom Rahmen (head.html).
    ============================================================================= */
 (function () {
@@ -20,9 +20,7 @@
   function initLangChoice() {
     document.querySelectorAll("[data-skr-lang-choice]").forEach(function (a) {
       a.addEventListener("click", function () {
-        try {
-          localStorage.setItem("skr-lang", a.getAttribute("data-skr-lang-choice"));
-        } catch (e) { /* localStorage gesperrt - dann eben ohne Gedaechtnis */ }
+        window.skr.storage.set("skr-lang", a.getAttribute("data-skr-lang-choice"));
       });
     });
   }

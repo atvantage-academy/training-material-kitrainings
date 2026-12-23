@@ -1,0 +1,116 @@
+/* Skriptorium: in der Schicht skr.extensions – extensions/didaktikon/done.css. */
+@layer skr.tokens, skr.base, skr.components, skr.theme, skr.extensions;
+@layer skr.extensions {
+.skr-didaktikon-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--skr-space-3);
+  margin-top: var(--skr-space-8);
+  padding-top: var(--skr-space-6);
+  border-top: 1px solid var(--skr-color-border);
+}
+.skr-didaktikon-done [hidden] { display: none; }
+/* `:not([hidden])`: Sonst ginge `display` dem Ausblenden vor, und beide Knöpfe stünden da. */
+.skr-didaktikon-done .skr-btn:not([hidden]) { display: inline-flex; align-items: center; gap: var(--skr-space-2); }
+.skr-didaktikon-done__icon,
+.skr-didaktikon-done-tag__icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skr-didaktikon-done__note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--skr-space-2);
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+  color: var(--skr-color-success-ink);
+}
+.skr-didaktikon-done__note .skr-didaktikon-done__icon { color: var(--skr-color-success); }
+
+/* Die Marke „Erledigt“ im Kopf, am Ende der Überschrift – eine Marke des Themes
+   (`skr-badge`) in Grün, in Schrift und Höhe des Fließtexts statt der Überschrift. Beim
+   Überfahren oder mit dem Fokus darin klappt ein Knopf „Rückgängig“ auf (Pfeil zurück); ohne
+   Zeiger, der überfahren kann, steht er immer da. */
+.skr-didaktikon-done-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--skr-space-1);
+  margin-left: var(--skr-space-3);
+  vertical-align: middle;
+  font-family: var(--skr-font-sans);
+  font-size: var(--skr-fs-sm);
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  border-color: var(--skr-color-success);
+  color: var(--skr-color-success-ink);
+}
+.skr-didaktikon-done-tag[hidden] { display: none; }
+.skr-didaktikon-done-tag > .skr-didaktikon-done-tag__icon { color: var(--skr-color-success); }
+.skr-didaktikon-done-tag__undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  margin-left: calc(-1 * var(--skr-space-1));
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--skr-color-ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: width .15s ease, opacity .15s ease, margin .15s ease;
+}
+.skr-didaktikon-done-tag:hover .skr-didaktikon-done-tag__undo,
+.skr-didaktikon-done-tag:focus-within .skr-didaktikon-done-tag__undo {
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: 0;
+  opacity: 1;
+}
+@media (hover: none) {
+  .skr-didaktikon-done-tag__undo { width: 1.5em; height: 1.5em; margin-left: 0; opacity: 1; }
+}
+.skr-didaktikon-done-tag__undo:hover { color: var(--skr-color-ink); background: var(--skr-color-bg-subtle); }
+.skr-didaktikon-done-tag__undo:focus-visible {
+  outline: 2px solid var(--skr-color-accent);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skr-didaktikon-done-tag__undo { transition: none; }
+}
+@media print {
+  .skr-didaktikon-done,
+  .skr-didaktikon-done-tag__undo { display: none; }
+}
+
+/* --- Haken auf der Startseite (#643, training-done.js) ------------------------------
+   Hinter einer erledigten Seite in den Ansichten der Startseite: der grüne Haken, das Wort
+   „Erledigt“ nur für Screenreader. Setzen lässt sich der Stand auf der Seite selbst. */
+.skr-didaktikon-done-mark {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  margin-left: var(--skr-space-1);
+  color: var(--skr-color-success);
+}
+.skr-didaktikon-done-mark > svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+}

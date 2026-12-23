@@ -1,0 +1,67 @@
+/* Skriptorium: in der Schicht skr.extensions – extensions/didaktikon/training-start.css. */
+@layer skr.tokens, skr.base, skr.components, skr.theme, skr.extensions;
+@layer skr.extensions {
+.skr-didaktikon-hero-after:has(> .skr-didaktikon-training-start) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--skr-space-6);
+  align-items: center;
+}
+.skr-didaktikon-hero-after:has(> .skr-didaktikon-training-start) > :not(.skr-didaktikon-training-start) { grid-column: 1; }
+.skr-didaktikon-training-start {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  margin: 0;
+}
+@media (max-width: 48rem) {
+  .skr-didaktikon-hero-after:has(> .skr-didaktikon-training-start) { display: block; }
+  .skr-didaktikon-training-start { margin: var(--skr-space-4) 0 0; }
+  .skr-didaktikon-training-start > p { align-items: flex-start; }
+}
+.skr-didaktikon-training-start > p {
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--skr-space-1);
+  margin: 0;
+}
+/* „Fortschritt zurücksetzen“ unter dem Knopf: leise, kleiner, als Text. */
+.skr-didaktikon-training-start__reset {
+  padding: var(--skr-space-1) var(--skr-space-2);
+  font-size: var(--skr-fs-sm);
+  border: 0;
+  background: none;
+  color: var(--skr-color-ink-muted);
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.skr-didaktikon-training-start__reset:hover,
+.skr-didaktikon-training-start__reset:focus-visible { color: var(--skr-color-ink); }
+.skr-didaktikon-training-start a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--skr-space-3);
+  padding: var(--skr-space-3) var(--skr-space-6) var(--skr-space-3) var(--skr-space-4);
+  border-radius: 999px;
+  background: var(--skr-color-accent);
+  color: var(--skr-color-accent-contrast);
+  font-size: var(--skr-fs-lg);
+  font-weight: var(--skr-fw-bold, 700);
+  text-decoration: none;
+  box-shadow: var(--skr-shadow-1);
+}
+.skr-didaktikon-training-start a:hover { box-shadow: var(--skr-shadow-2); }
+.skr-didaktikon-training-start a:focus-visible { outline: 3px solid var(--skr-color-accent); outline-offset: 3px; }
+/* Das Play-Zeichen: ein Dreieck im Kreis, in der Farbe des Grundes. */
+.skr-didaktikon-training-start a::before {
+  content: "";
+  flex: none;
+  width: 2em; height: 2em;
+  border-radius: 50%;
+  background: var(--skr-color-accent-contrast);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24zM9.5 7v10l8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24zM9.5 7v10l8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media print {
+  .skr-didaktikon-training-start { display: none; }
+}
+}

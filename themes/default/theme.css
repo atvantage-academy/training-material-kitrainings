@@ -54,5 +54,16 @@
   --button-text: #ffffff;
   --button-bg-hover: #444e54;
   --button-radius: 4px;
+
+  /* Bearbeiten in der Vorschau: die Grundwerte der Oberfläche, mit der `skr serve` Seiten
+     bearbeiten lässt – bewusst abgesetzt vom Theme der Unterlage, damit sofort erkennbar ist, was
+     zum Bearbeiten gehört. Zwei Farben je Schema, die zusammen den Verlauf bilden. Ein Theme, das
+     sie nicht setzt, erbt diese. */
+  --edit-accent-light: #c026d3;
+  --edit-accent-dark: #f472d0;
+  --edit-accent-2-light: #6d28d9;
+  --edit-accent-2-dark: #a78bfa;
+  --edit-font: var(--font-family);
+  --edit-radius: 12px;
 }
 }

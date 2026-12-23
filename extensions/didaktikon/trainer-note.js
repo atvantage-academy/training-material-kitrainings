@@ -18,7 +18,7 @@
 
    ALS BOX STATT POPUP: Mit `skr-didaktikon-trainer-note--box` am Kasten bleibt er stehen,
    wie er ist – Studentenhut und Hinweis offen an seiner Stelle. Die Vorgabe bleibt das
-   Popup. Der Wissens-Check fasst so die Bedienung nur für Trainer:innen ein (quiz.js).
+   Popup. Der Wissens-Check fasst so die Bedienung nur für Trainer:innen ein (quiz-trainer.js).
    ============================================================================= */
 (function () {
   "use strict";

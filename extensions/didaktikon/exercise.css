@@ -10,4 +10,59 @@ div.skr-didaktikon-guide-review > :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 
   font-size: 1.125rem;
   color: var(--skr-color-headline);
 }
+
+
+/* Mehrere Reflexionsfragen sind eine geordnete Liste: Die Nummer steht als Ziffer im Kreis mit
+   Umriss – rund und hohl, anders als das gefüllte Kästchen eines Arbeitsschritts, damit „Frage 2“
+   nicht als zweiter Schritt gelesen wird. Eine einzelne Frage setzt der Bau als Absatz, ohne
+   Nummer. Ein Trainerhinweis steht im Listenpunkt seiner Frage und unterbricht die Zählung nicht. */
+.skr-didaktikon-reflective-questions > ol {
+  list-style: none;
+  counter-reset: skr-didaktikon-question;
+  padding-left: 0;
+}
+.skr-didaktikon-reflective-questions > ol > li {
+  counter-increment: skr-didaktikon-question;
+  position: relative;
+  padding-left: 2.5rem;
+  min-height: 1.75rem;
+}
+.skr-didaktikon-reflective-questions > ol > li + li { margin-top: var(--skr-space-2); }
+.skr-didaktikon-reflective-questions > ol > li::before {
+  content: counter(skr-didaktikon-question);
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--skr-color-primary);
+  border-radius: 50%;
+  color: var(--skr-color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* --- Voraussetzungen (#624, slots/exercise/content.top.mjs, exercise-prerequisites.js) ----
+   Ein Hinweiskasten des Kerns (`skr-callout--info`) mit den Übungen der Themen, auf denen das
+   Thema dieser Übung aufbaut. Mit Skript bekommt jede schon erledigte Übung einen grünen
+   Haken; sind alle Einträge erledigt, wird der Kasten grün gerandet und seine Schrift leiser. */
+.skr-didaktikon-prerequisites ul { margin-bottom: 0; }
+.skr-didaktikon-prerequisites__icon {
+  width: 1em;
+  height: 1em;
+  margin-right: var(--skr-space-1);
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: var(--skr-color-success);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skr-didaktikon-prerequisites__link--done { color: var(--skr-color-ink-muted); }
+.skr-didaktikon-prerequisites--done { border-color: var(--skr-color-success); color: var(--skr-color-ink-muted); }
 }
